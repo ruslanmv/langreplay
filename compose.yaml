@@ -1,0 +1,33 @@
+# LangReplay's web app as a container. Started by `make start`, which picks a free port and writes the values
+# below to .run/langreplay.env; `docker compose --env-file .run/langreplay.env up -d` does the same by hand.
+name: langreplay
+
+services:
+  ui:
+    build:
+      context: .
+      args:
+        VERSION: ${LANGREPLAY_VERSION:-0.1.0}
+    image: ${LANGREPLAY_IMAGE:-langreplay:dev}
+    command: ["-C", "/work", "ui", "--host", "0.0.0.0", "--port", "7340", "--public-port", "${LANGREPLAY_PORT:-7340}"]
+    ports:
+      - "127.0.0.1:${LANGREPLAY_PORT:-7340}:7340"     # this machine only
+    volumes:
+      - "${LANGREPLAY_PROJECT:-./.run/demo}:/work"     # the LangReplay project: langreplay.yaml, cases/, .langreplay/
+    user: "${LANGREPLAY_UID:-10001}:${LANGREPLAY_GID:-10001}"   # files written to /work stay yours
+    environment:                                     # what the app shows instead of /work and an unknown user
+      LANGREPLAY_PROJECT_NAME: ${LANGREPLAY_PROJECT_NAME:-}
+      LANGREPLAY_PROJECT_PATH: ${LANGREPLAY_PROJECT:-}
+      LANGREPLAY_USER: ${LANGREPLAY_USER:-}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-}                # optional: a trace source, read-only; exported in your shell
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    stop_grace_period: 5s

@@ -1,0 +1,155 @@
+{
+ "id": "ex-research-1",
+ "name": "research_assistant",
+ "timestamp": "2026-01-15T10:00:00.000Z",
+ "input": {
+  "question": "How do heat pumps work in cold climates?"
+ },
+ "output": {
+  "answer": "A short cited report."
+ },
+ "metadata": {
+  "example": true
+ },
+ "observations": [
+  {
+   "id": "ex-research-1-root",
+   "type": "SPAN",
+   "name": "LangGraph",
+   "startTime": "2026-01-15T10:00:00.000Z",
+   "parentObservationId": null,
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "endTime": "2026-01-15T10:00:14.970Z"
+  },
+  {
+   "id": "ex-research-1-s1",
+   "type": "SPAN",
+   "name": "plan_queries",
+   "parentObservationId": "ex-research-1-root",
+   "startTime": "2026-01-15T10:00:00.000Z",
+   "endTime": "2026-01-15T10:00:01.300Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "plan_queries"
+   }
+  },
+  {
+   "id": "ex-research-1-s1-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-research-1-s1",
+   "startTime": "2026-01-15T10:00:00.020Z",
+   "endTime": "2026-01-15T10:00:01.220Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-research-1-s2",
+   "type": "SPAN",
+   "name": "gather_sources",
+   "parentObservationId": "ex-research-1-root",
+   "startTime": "2026-01-15T10:00:01.350Z",
+   "endTime": "2026-01-15T10:00:06.150Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "gather_sources"
+   }
+  },
+  {
+   "id": "ex-research-1-s2-0",
+   "type": "TOOL",
+   "name": "web_search",
+   "parentObservationId": "ex-research-1-s2",
+   "startTime": "2026-01-15T10:00:01.370Z",
+   "endTime": "2026-01-15T10:00:02.270Z",
+   "level": "DEFAULT",
+   "statusMessage": null
+  },
+  {
+   "id": "ex-research-1-s2-1",
+   "type": "TOOL",
+   "name": "fetch_page",
+   "parentObservationId": "ex-research-1-s2",
+   "startTime": "2026-01-15T10:00:02.270Z",
+   "endTime": "2026-01-15T10:00:03.970Z",
+   "level": "DEFAULT",
+   "statusMessage": null
+  },
+  {
+   "id": "ex-research-1-s2-2",
+   "type": "TOOL",
+   "name": "fetch_page",
+   "parentObservationId": "ex-research-1-s2",
+   "startTime": "2026-01-15T10:00:03.970Z",
+   "endTime": "2026-01-15T10:00:05.870Z",
+   "level": "DEFAULT",
+   "statusMessage": null
+  },
+  {
+   "id": "ex-research-1-s3",
+   "type": "SPAN",
+   "name": "write_draft",
+   "parentObservationId": "ex-research-1-root",
+   "startTime": "2026-01-15T10:00:06.200Z",
+   "endTime": "2026-01-15T10:00:12.400Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "write_draft"
+   }
+  },
+  {
+   "id": "ex-research-1-s3-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-research-1-s3",
+   "startTime": "2026-01-15T10:00:06.220Z",
+   "endTime": "2026-01-15T10:00:12.320Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-research-1-s4",
+   "type": "SPAN",
+   "name": "critique_draft",
+   "parentObservationId": "ex-research-1-root",
+   "startTime": "2026-01-15T10:00:12.450Z",
+   "endTime": "2026-01-15T10:00:14.850Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "critique_draft"
+   }
+  },
+  {
+   "id": "ex-research-1-s4-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-research-1-s4",
+   "startTime": "2026-01-15T10:00:12.470Z",
+   "endTime": "2026-01-15T10:00:14.770Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-research-1-s5",
+   "type": "SPAN",
+   "name": "publish_report",
+   "parentObservationId": "ex-research-1-root",
+   "startTime": "2026-01-15T10:00:14.900Z",
+   "endTime": "2026-01-15T10:00:14.920Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "publish_report"
+   }
+  }
+ ],
+ "scores": []
+}

@@ -1,0 +1,138 @@
+{
+ "id": "ex-review-2",
+ "name": "code_reviewer",
+ "timestamp": "2026-01-15T10:30:00.000Z",
+ "input": {
+  "question": "Review pull request 13."
+ },
+ "output": {
+  "answer": "Review discarded by the reviewer."
+ },
+ "metadata": {
+  "example": true
+ },
+ "observations": [
+  {
+   "id": "ex-review-2-root",
+   "type": "SPAN",
+   "name": "LangGraph",
+   "startTime": "2026-01-15T10:30:00.000Z",
+   "parentObservationId": null,
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "endTime": "2026-01-15T10:31:41.340Z"
+  },
+  {
+   "id": "ex-review-2-s1",
+   "type": "SPAN",
+   "name": "load_diff",
+   "parentObservationId": "ex-review-2-root",
+   "startTime": "2026-01-15T10:30:00.000Z",
+   "endTime": "2026-01-15T10:30:00.040Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "load_diff"
+   }
+  },
+  {
+   "id": "ex-review-2-s2",
+   "type": "SPAN",
+   "name": "check_style",
+   "parentObservationId": "ex-review-2-root",
+   "startTime": "2026-01-15T10:30:00.090Z",
+   "endTime": "2026-01-15T10:30:02.890Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "check_style"
+   }
+  },
+  {
+   "id": "ex-review-2-s2-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-review-2-s2",
+   "startTime": "2026-01-15T10:30:00.110Z",
+   "endTime": "2026-01-15T10:30:02.810Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-review-2-s3",
+   "type": "SPAN",
+   "name": "check_security",
+   "parentObservationId": "ex-review-2-root",
+   "startTime": "2026-01-15T10:30:00.090Z",
+   "endTime": "2026-01-15T10:30:03.990Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "check_security"
+   }
+  },
+  {
+   "id": "ex-review-2-s3-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-review-2-s3",
+   "startTime": "2026-01-15T10:30:00.110Z",
+   "endTime": "2026-01-15T10:30:03.910Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-review-2-s4",
+   "type": "SPAN",
+   "name": "check_tests",
+   "parentObservationId": "ex-review-2-root",
+   "startTime": "2026-01-15T10:30:00.090Z",
+   "endTime": "2026-01-15T10:30:00.100Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "check_tests"
+   }
+  },
+  {
+   "id": "ex-review-2-s5",
+   "type": "SPAN",
+   "name": "merge_findings",
+   "parentObservationId": "ex-review-2-root",
+   "startTime": "2026-01-15T10:30:04.040Z",
+   "endTime": "2026-01-15T10:30:06.240Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "merge_findings"
+   }
+  },
+  {
+   "id": "ex-review-2-s5-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-review-2-s5",
+   "startTime": "2026-01-15T10:30:04.060Z",
+   "endTime": "2026-01-15T10:30:06.160Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-review-2-s6",
+   "type": "SPAN",
+   "name": "approve_review",
+   "parentObservationId": "ex-review-2-root",
+   "startTime": "2026-01-15T10:30:06.290Z",
+   "endTime": "2026-01-15T10:31:41.290Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "approve_review"
+   }
+  }
+ ],
+ "scores": []
+}

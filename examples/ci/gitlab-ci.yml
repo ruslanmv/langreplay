@@ -1,0 +1,17 @@
+# Example: the same gate for GitLab CI. Set LANGFUSE_HOST, LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY as masked
+# CI/CD variables, and adapt the "start the agent" line.
+# A template, not a tested pipeline: it assumes a target named `ci` in your langreplay.yaml, and that the
+# package is installable (until it is published, install it from the repository URL instead).
+langreplay:
+  image: python:3.12-slim
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - pip install langreplay
+    - langreplay import langfuse --trace $(python -c "import glob, yaml; print(' '.join(yaml.safe_load(open(f))['source']['trace'] for f in glob.glob('cases/*/case.yaml')))")
+    - ./scripts/start-agent.sh &
+    - langreplay replay --target ci --repo . --label ref=$CI_COMMIT_REF_NAME
+    - langreplay verify --fail-on any --format md --out langreplay-report.md
+  artifacts:
+    when: always
+    paths: [langreplay-report.md]

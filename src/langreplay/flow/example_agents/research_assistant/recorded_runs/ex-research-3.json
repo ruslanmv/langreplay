@@ -1,0 +1,145 @@
+{
+ "id": "ex-research-3",
+ "name": "research_assistant",
+ "timestamp": "2026-01-15T10:21:00.000Z",
+ "input": {
+  "question": "Compare two approaches to desalination."
+ },
+ "output": {
+  "answer": "A report from few sources."
+ },
+ "metadata": {
+  "example": true
+ },
+ "observations": [
+  {
+   "id": "ex-research-3-root",
+   "type": "SPAN",
+   "name": "LangGraph",
+   "startTime": "2026-01-15T10:21:00.000Z",
+   "parentObservationId": null,
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "endTime": "2026-01-15T10:21:37.970Z"
+  },
+  {
+   "id": "ex-research-3-s1",
+   "type": "SPAN",
+   "name": "plan_queries",
+   "parentObservationId": "ex-research-3-root",
+   "startTime": "2026-01-15T10:21:00.000Z",
+   "endTime": "2026-01-15T10:21:01.200Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "plan_queries"
+   }
+  },
+  {
+   "id": "ex-research-3-s1-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-research-3-s1",
+   "startTime": "2026-01-15T10:21:00.020Z",
+   "endTime": "2026-01-15T10:21:01.120Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-research-3-s2",
+   "type": "SPAN",
+   "name": "gather_sources",
+   "parentObservationId": "ex-research-3-root",
+   "startTime": "2026-01-15T10:21:01.250Z",
+   "endTime": "2026-01-15T10:21:31.650Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "gather_sources"
+   }
+  },
+  {
+   "id": "ex-research-3-s2-0",
+   "type": "TOOL",
+   "name": "web_search",
+   "parentObservationId": "ex-research-3-s2",
+   "startTime": "2026-01-15T10:21:01.270Z",
+   "endTime": "2026-01-15T10:21:02.170Z",
+   "level": "DEFAULT",
+   "statusMessage": null
+  },
+  {
+   "id": "ex-research-3-s2-1",
+   "type": "TOOL",
+   "name": "fetch_page",
+   "parentObservationId": "ex-research-3-s2",
+   "startTime": "2026-01-15T10:21:02.170Z",
+   "endTime": "2026-01-15T10:21:31.470Z",
+   "level": "ERROR",
+   "statusMessage": "ReadTimeout: no answer in 15 s (2 tries)"
+  },
+  {
+   "id": "ex-research-3-s3",
+   "type": "SPAN",
+   "name": "write_draft",
+   "parentObservationId": "ex-research-3-root",
+   "startTime": "2026-01-15T10:21:31.700Z",
+   "endTime": "2026-01-15T10:21:35.800Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "write_draft"
+   }
+  },
+  {
+   "id": "ex-research-3-s3-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-research-3-s3",
+   "startTime": "2026-01-15T10:21:31.720Z",
+   "endTime": "2026-01-15T10:21:35.720Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-research-3-s4",
+   "type": "SPAN",
+   "name": "critique_draft",
+   "parentObservationId": "ex-research-3-root",
+   "startTime": "2026-01-15T10:21:35.850Z",
+   "endTime": "2026-01-15T10:21:37.850Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "critique_draft"
+   }
+  },
+  {
+   "id": "ex-research-3-s4-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-research-3-s4",
+   "startTime": "2026-01-15T10:21:35.870Z",
+   "endTime": "2026-01-15T10:21:37.770Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-research-3-s5",
+   "type": "SPAN",
+   "name": "publish_report",
+   "parentObservationId": "ex-research-3-root",
+   "startTime": "2026-01-15T10:21:37.900Z",
+   "endTime": "2026-01-15T10:21:37.920Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "publish_report"
+   }
+  }
+ ],
+ "scores": []
+}

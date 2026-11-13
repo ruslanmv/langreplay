@@ -1,0 +1,268 @@
+{
+ "id": "ex-research-2",
+ "name": "research_assistant",
+ "timestamp": "2026-01-15T10:07:00.000Z",
+ "input": {
+  "question": "What limits battery recycling today?"
+ },
+ "output": {
+  "answer": "A report after a second round."
+ },
+ "metadata": {
+  "example": true
+ },
+ "observations": [
+  {
+   "id": "ex-research-2-root",
+   "type": "SPAN",
+   "name": "LangGraph",
+   "startTime": "2026-01-15T10:07:00.000Z",
+   "parentObservationId": null,
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "endTime": "2026-01-15T10:07:29.370Z"
+  },
+  {
+   "id": "ex-research-2-s1",
+   "type": "SPAN",
+   "name": "plan_queries",
+   "parentObservationId": "ex-research-2-root",
+   "startTime": "2026-01-15T10:07:00.000Z",
+   "endTime": "2026-01-15T10:07:01.100Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "plan_queries"
+   }
+  },
+  {
+   "id": "ex-research-2-s1-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-research-2-s1",
+   "startTime": "2026-01-15T10:07:00.020Z",
+   "endTime": "2026-01-15T10:07:01.020Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-research-2-s2",
+   "type": "SPAN",
+   "name": "gather_sources",
+   "parentObservationId": "ex-research-2-root",
+   "startTime": "2026-01-15T10:07:01.150Z",
+   "endTime": "2026-01-15T10:07:05.050Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "gather_sources"
+   }
+  },
+  {
+   "id": "ex-research-2-s2-0",
+   "type": "TOOL",
+   "name": "web_search",
+   "parentObservationId": "ex-research-2-s2",
+   "startTime": "2026-01-15T10:07:01.170Z",
+   "endTime": "2026-01-15T10:07:01.970Z",
+   "level": "DEFAULT",
+   "statusMessage": null
+  },
+  {
+   "id": "ex-research-2-s2-1",
+   "type": "TOOL",
+   "name": "fetch_page",
+   "parentObservationId": "ex-research-2-s2",
+   "startTime": "2026-01-15T10:07:01.970Z",
+   "endTime": "2026-01-15T10:07:04.770Z",
+   "level": "DEFAULT",
+   "statusMessage": null
+  },
+  {
+   "id": "ex-research-2-s3",
+   "type": "SPAN",
+   "name": "write_draft",
+   "parentObservationId": "ex-research-2-root",
+   "startTime": "2026-01-15T10:07:05.100Z",
+   "endTime": "2026-01-15T10:07:10.800Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "write_draft"
+   }
+  },
+  {
+   "id": "ex-research-2-s3-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-research-2-s3",
+   "startTime": "2026-01-15T10:07:05.120Z",
+   "endTime": "2026-01-15T10:07:10.720Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-research-2-s4",
+   "type": "SPAN",
+   "name": "critique_draft",
+   "parentObservationId": "ex-research-2-root",
+   "startTime": "2026-01-15T10:07:10.850Z",
+   "endTime": "2026-01-15T10:07:13.750Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "critique_draft"
+   }
+  },
+  {
+   "id": "ex-research-2-s4-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-research-2-s4",
+   "startTime": "2026-01-15T10:07:10.870Z",
+   "endTime": "2026-01-15T10:07:13.670Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-research-2-s5",
+   "type": "SPAN",
+   "name": "plan_queries",
+   "parentObservationId": "ex-research-2-root",
+   "startTime": "2026-01-15T10:07:13.800Z",
+   "endTime": "2026-01-15T10:07:15.000Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "plan_queries"
+   }
+  },
+  {
+   "id": "ex-research-2-s5-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-research-2-s5",
+   "startTime": "2026-01-15T10:07:13.820Z",
+   "endTime": "2026-01-15T10:07:14.920Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-research-2-s6",
+   "type": "SPAN",
+   "name": "gather_sources",
+   "parentObservationId": "ex-research-2-root",
+   "startTime": "2026-01-15T10:07:15.050Z",
+   "endTime": "2026-01-15T10:07:20.350Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "gather_sources"
+   }
+  },
+  {
+   "id": "ex-research-2-s6-0",
+   "type": "TOOL",
+   "name": "web_search",
+   "parentObservationId": "ex-research-2-s6",
+   "startTime": "2026-01-15T10:07:15.070Z",
+   "endTime": "2026-01-15T10:07:16.070Z",
+   "level": "DEFAULT",
+   "statusMessage": null
+  },
+  {
+   "id": "ex-research-2-s6-1",
+   "type": "TOOL",
+   "name": "fetch_page",
+   "parentObservationId": "ex-research-2-s6",
+   "startTime": "2026-01-15T10:07:16.070Z",
+   "endTime": "2026-01-15T10:07:18.070Z",
+   "level": "DEFAULT",
+   "statusMessage": null
+  },
+  {
+   "id": "ex-research-2-s6-2",
+   "type": "TOOL",
+   "name": "fetch_page",
+   "parentObservationId": "ex-research-2-s6",
+   "startTime": "2026-01-15T10:07:18.070Z",
+   "endTime": "2026-01-15T10:07:20.170Z",
+   "level": "DEFAULT",
+   "statusMessage": null
+  },
+  {
+   "id": "ex-research-2-s7",
+   "type": "SPAN",
+   "name": "write_draft",
+   "parentObservationId": "ex-research-2-root",
+   "startTime": "2026-01-15T10:07:20.400Z",
+   "endTime": "2026-01-15T10:07:27.000Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "write_draft"
+   }
+  },
+  {
+   "id": "ex-research-2-s7-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-research-2-s7",
+   "startTime": "2026-01-15T10:07:20.420Z",
+   "endTime": "2026-01-15T10:07:26.920Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-research-2-s8",
+   "type": "SPAN",
+   "name": "critique_draft",
+   "parentObservationId": "ex-research-2-root",
+   "startTime": "2026-01-15T10:07:27.050Z",
+   "endTime": "2026-01-15T10:07:29.250Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "critique_draft"
+   }
+  },
+  {
+   "id": "ex-research-2-s8-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-research-2-s8",
+   "startTime": "2026-01-15T10:07:27.070Z",
+   "endTime": "2026-01-15T10:07:29.170Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-research-2-s9",
+   "type": "SPAN",
+   "name": "publish_report",
+   "parentObservationId": "ex-research-2-root",
+   "startTime": "2026-01-15T10:07:29.300Z",
+   "endTime": "2026-01-15T10:07:29.320Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "publish_report"
+   }
+  },
+  {
+   "id": "ex-research-2-x0",
+   "type": "EVENT",
+   "name": "ChannelWrite",
+   "parentObservationId": "ex-research-2-root",
+   "startTime": "2026-01-15T10:07:29.370Z",
+   "endTime": "2026-01-15T10:07:29.373Z"
+  }
+ ],
+ "scores": []
+}

@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "langreplay"
+version = "0.1.0"
+description = "Replay a real AI agent failure against a new build and see whether the fix actually worked."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "LangReplay contributors" }]
+keywords = ["agents", "llm", "replay", "regression", "evaluation", "debugging", "observability"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = ["PyYAML>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+langreplay = "langreplay.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# The UI's files, and the docs copied in at build time by setup.py, so `langreplay ui` shows the documentation of
+# the installed version.
+langreplay = ["ui/static/*", "_docs/*.md", "flow/example_agents/*", "flow/example_agents/*/*", "flow/example_agents/*/*/*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+
+[tool.ruff.lint]
+# pyflakes, the pycodestyle errors and warnings that are not style taste, and sorted imports
+select = ["E4", "E7", "E9", "F", "W", "I"]

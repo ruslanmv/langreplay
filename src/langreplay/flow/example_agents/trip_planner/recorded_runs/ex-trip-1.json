@@ -1,0 +1,237 @@
+{
+ "id": "ex-trip-1",
+ "name": "trip_planner",
+ "timestamp": "2026-01-15T10:00:00.000Z",
+ "input": {
+  "question": "Plan three days in Lisbon in May."
+ },
+ "output": {
+  "answer": "A three-day itinerary."
+ },
+ "metadata": {
+  "example": true
+ },
+ "observations": [
+  {
+   "id": "ex-trip-1-root",
+   "type": "SPAN",
+   "name": "LangGraph",
+   "startTime": "2026-01-15T10:00:00.000Z",
+   "parentObservationId": null,
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "endTime": "2026-01-15T10:00:17.050Z"
+  },
+  {
+   "id": "ex-trip-1-s1",
+   "type": "SPAN",
+   "name": "supervisor",
+   "parentObservationId": "ex-trip-1-root",
+   "startTime": "2026-01-15T10:00:00.000Z",
+   "endTime": "2026-01-15T10:00:00.900Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "supervisor"
+   }
+  },
+  {
+   "id": "ex-trip-1-s1-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-trip-1-s1",
+   "startTime": "2026-01-15T10:00:00.020Z",
+   "endTime": "2026-01-15T10:00:00.820Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-trip-1-s2",
+   "type": "SPAN",
+   "name": "flights",
+   "parentObservationId": "ex-trip-1-root",
+   "startTime": "2026-01-15T10:00:00.950Z",
+   "endTime": "2026-01-15T10:00:06.150Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "flights"
+   }
+  },
+  {
+   "id": "ex-trip-1-s2-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-trip-1-s2",
+   "startTime": "2026-01-15T10:00:00.970Z",
+   "endTime": "2026-01-15T10:00:01.970Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-trip-1-s2-1",
+   "type": "TOOL",
+   "name": "search_flights",
+   "parentObservationId": "ex-trip-1-s2",
+   "startTime": "2026-01-15T10:00:01.970Z",
+   "endTime": "2026-01-15T10:00:04.870Z",
+   "level": "DEFAULT",
+   "statusMessage": null
+  },
+  {
+   "id": "ex-trip-1-s2-2",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-trip-1-s2",
+   "startTime": "2026-01-15T10:00:04.870Z",
+   "endTime": "2026-01-15T10:00:05.970Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-trip-1-s3",
+   "type": "SPAN",
+   "name": "supervisor",
+   "parentObservationId": "ex-trip-1-root",
+   "startTime": "2026-01-15T10:00:06.200Z",
+   "endTime": "2026-01-15T10:00:07.000Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "supervisor"
+   }
+  },
+  {
+   "id": "ex-trip-1-s3-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-trip-1-s3",
+   "startTime": "2026-01-15T10:00:06.220Z",
+   "endTime": "2026-01-15T10:00:06.920Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-trip-1-s4",
+   "type": "SPAN",
+   "name": "hotels",
+   "parentObservationId": "ex-trip-1-root",
+   "startTime": "2026-01-15T10:00:07.050Z",
+   "endTime": "2026-01-15T10:00:11.450Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "hotels"
+   }
+  },
+  {
+   "id": "ex-trip-1-s4-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-trip-1-s4",
+   "startTime": "2026-01-15T10:00:07.070Z",
+   "endTime": "2026-01-15T10:00:07.970Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-trip-1-s4-1",
+   "type": "TOOL",
+   "name": "search_hotels",
+   "parentObservationId": "ex-trip-1-s4",
+   "startTime": "2026-01-15T10:00:07.970Z",
+   "endTime": "2026-01-15T10:00:10.170Z",
+   "level": "DEFAULT",
+   "statusMessage": null
+  },
+  {
+   "id": "ex-trip-1-s4-2",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-trip-1-s4",
+   "startTime": "2026-01-15T10:00:10.170Z",
+   "endTime": "2026-01-15T10:00:11.170Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-trip-1-s5",
+   "type": "SPAN",
+   "name": "supervisor",
+   "parentObservationId": "ex-trip-1-root",
+   "startTime": "2026-01-15T10:00:11.500Z",
+   "endTime": "2026-01-15T10:00:12.300Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "supervisor"
+   }
+  },
+  {
+   "id": "ex-trip-1-s5-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-trip-1-s5",
+   "startTime": "2026-01-15T10:00:11.520Z",
+   "endTime": "2026-01-15T10:00:12.220Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-trip-1-s6",
+   "type": "SPAN",
+   "name": "writer",
+   "parentObservationId": "ex-trip-1-root",
+   "startTime": "2026-01-15T10:00:12.350Z",
+   "endTime": "2026-01-15T10:00:16.250Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "writer"
+   }
+  },
+  {
+   "id": "ex-trip-1-s6-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-trip-1-s6",
+   "startTime": "2026-01-15T10:00:12.370Z",
+   "endTime": "2026-01-15T10:00:16.170Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-trip-1-s7",
+   "type": "SPAN",
+   "name": "supervisor",
+   "parentObservationId": "ex-trip-1-root",
+   "startTime": "2026-01-15T10:00:16.300Z",
+   "endTime": "2026-01-15T10:00:17.000Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "supervisor"
+   }
+  },
+  {
+   "id": "ex-trip-1-s7-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-trip-1-s7",
+   "startTime": "2026-01-15T10:00:16.320Z",
+   "endTime": "2026-01-15T10:00:16.920Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  }
+ ],
+ "scores": []
+}

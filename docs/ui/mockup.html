@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LangReplay UI mock-up</title>
+<!-- A static mock-up for docs/ui/DESIGN.md. Nothing here is wired to the kernel; every value is invented. -->
+<style>
+:root{--bg:#0B0B0C;--surface:#141414;--raised:#191919;--border:#2A2A2A;--text:#F0F0F0;--muted:#929292;--faint:#5E5E63;
+--accent:#6E69F5;--pass:#2FA36B;--fail:#E5534B;--warn:#D9902F;--said:#1B1A2B;--passbg:#12261C;--failbg:#2B1513;--warnbg:#2A2012;--neutralbg:#202024}
+[data-theme=light]{--bg:#FAFAFA;--surface:#FFFFFF;--raised:#F4F4F5;--border:#E4E4E7;--text:#18181B;--muted:#71717A;--faint:#A1A1AA;
+--accent:#5651E8;--pass:#1A7F4E;--fail:#C93C37;--warn:#B4690E;--said:#F1F0FE;--passbg:#E7F5EE;--failbg:#FCECEB;--warnbg:#FBF1E1;--neutralbg:#EFEFF1}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:13px/1.45 Inter,"Segoe UI",system-ui,sans-serif;display:flex}
+.mono,code{font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:12px}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--border);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{background:var(--raised)}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.muted{color:var(--muted)}
+/* sidebar */
+nav{width:208px;flex:none;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:14px 10px}
+.brand{font-weight:650;font-size:14px;padding:2px 8px 14px;letter-spacing:-.01em}
+.brand small{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:1px}
+nav a{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:6px;color:var(--muted);text-decoration:none;cursor:pointer}
+nav a:hover{background:var(--raised);color:var(--text)}
+nav a.on{background:var(--raised);color:var(--text);font-weight:550}
+nav a span{font-size:11px;color:var(--faint)}
+nav .foot{margin-top:auto;font-size:11px;color:var(--muted);padding:8px;border-top:1px solid var(--border);display:grid;gap:6px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pass);margin-right:6px}
+/* main */
+main{flex:1;min-width:0;overflow:auto}
+.top{display:flex;align-items:center;gap:10px;padding:10px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:2}
+.crumb{color:var(--muted)} .crumb b{color:var(--text);font-weight:550}
+.search{margin-left:auto;border:1px solid var(--border);border-radius:6px;padding:5px 10px;color:var(--faint);width:230px;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+.search span{overflow:hidden;text-overflow:ellipsis}
+.page{padding:18px 22px 40px;max-width:1500px}
+h1{font-size:20px;margin:0;font-weight:650;letter-spacing:-.015em}
+.titlerow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.titlerow .right{margin-left:auto;display:flex;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:999px;padding:1px 8px;font-size:11px;color:var(--muted);white-space:nowrap}
+.chip.pass{color:var(--pass);background:var(--passbg);border-color:transparent}
+.chip.fail{color:var(--fail);background:var(--failbg);border-color:transparent}
+.chip.warn{color:var(--warn);background:var(--warnbg);border-color:transparent}
+.chip.neutral{color:var(--text);background:var(--neutralbg);border-color:transparent}
+.chip.none{border-style:dashed}
+.sub{color:var(--muted);margin:4px 0 16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.card>header{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--border);font-weight:600}
+.card>header .right{margin-left:auto;font-weight:400}
+/* ladder */
+.ladder{display:grid;grid-template-columns:repeat(6,1fr);padding:16px 8px 12px}
+.rung{position:relative;text-align:center;padding:0 6px}
+.rung:not(:first-child)::before{content:"";position:absolute;top:8px;right:50%;width:100%;height:2px;background:var(--pass)}
+.rung.todo::before,.rung.skip::before{background:var(--border)}
+.rung.skip::before,.rung.skip+.rung::before{background:repeating-linear-gradient(90deg,var(--faint) 0 4px,transparent 4px 8px)}
+.rung i{position:relative;z-index:1;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--pass);color:#fff;font-style:normal;font-size:11px}
+.rung.todo i{background:var(--surface);border:2px solid var(--border)}
+.rung.skip i{background:var(--surface);border:2px dashed var(--faint);color:var(--faint)}
+.rung b{display:block;margin-top:6px;font-weight:600}
+.rung small{display:block;color:var(--muted);font-size:11px;line-height:1.35}
+/* three statements */
+.three{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border)}
+.three div{padding:10px 14px;border-right:1px solid var(--border)}
+.three div:last-child{border-right:0}
+.three label{display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:14px;margin-top:14px;align-items:start}
+@media (max-width:1100px){.cols{grid-template-columns:1fr}}
+/* diff */
+.tabs{display:flex;gap:2px} .tabs button{border:0;color:var(--muted);padding:3px 9px} .tabs button.on{background:var(--raised);color:var(--text)}
+.diffhead,.drow{display:grid;grid-template-columns:1fr 30px 1fr}
+.diffhead{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:8px 12px 4px}
+.drow{border-top:1px solid var(--border);align-items:stretch}
+.drow>div{padding:7px 12px;min-width:0}
+.drow .m{padding:7px 0;text-align:center;color:var(--faint);font-weight:700;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+.drow.chg .m{color:var(--text);background:var(--neutralbg)} .drow.add .m{color:var(--text);background:var(--neutralbg)}
+.drow.first{box-shadow:inset 3px 0 0 var(--accent)}
+.drow .k{color:var(--muted);font-size:11px;margin-right:6px}
+.drow .empty{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--raised) 6px 7px)}
+.drow .why{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.fold{border-top:1px solid var(--border);padding:5px 12px;color:var(--muted);font-size:11.5px;text-align:center;cursor:pointer}
+.delta{grid-column:1/-1;border-top:1px dashed var(--border);padding:6px 12px 8px 12px;background:var(--raised)}
+.delta div{display:grid;grid-template-columns:150px 1fr 16px 1fr;gap:8px;padding:1px 0} .delta s{color:var(--muted);text-decoration:none}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-weight:500;color:var(--muted);text-align:left;padding:7px 12px;font-size:11px;border-bottom:1px solid var(--border)}
+td{padding:7px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--raised)}
+.stack{display:grid;gap:14px}
+.pad{padding:10px 12px}
+.said{background:var(--said);border-radius:6px;padding:9px 11px;margin-top:8px}
+.said label{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:3px}
+.banner{display:flex;gap:8px;align-items:center;background:var(--warnbg);color:var(--warn);border-radius:6px;padding:7px 11px;margin:12px 0 0}
+/* run view */
+.counts{display:grid;grid-template-columns:repeat(4,1fr)}
+.counts>div{padding:12px 14px;border-right:1px solid var(--border)} .counts>div:last-child{border:0}
+.counts label{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.counts .n{font-size:22px;font-weight:650;letter-spacing:-.02em;margin:2px 0 4px}
+.counts p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.filters{display:flex;gap:6px;padding:9px 12px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.filters .chip{cursor:pointer} .filters .chip.on{border-color:var(--accent);color:var(--text)}
+.concl{font-size:14px;margin:10px 0 14px}
+.hide{display:none!important}
+kbd{font:11px Consolas,monospace;border:1px solid var(--border);border-radius:4px;padding:0 4px;color:var(--muted)}
+a.link{color:var(--accent);cursor:pointer;text-decoration:none}
+/* sidebar groups, help and the account (as in ChatGPT) */
+nav .group{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:14px 8px 4px}
+nav a span.navwarn{color:var(--warn);font-size:9px}
+nav .foot{margin-top:auto;padding:8px 0 0;border-top:1px solid var(--border);display:grid;gap:2px;position:relative;font-size:13px;color:inherit}
+nav .status{display:flex;gap:12px;font-size:11px;color:var(--muted);padding:2px 8px 6px}
+.account{display:flex;align-items:center;gap:9px;width:100%;border:0;padding:7px 8px;text-align:left;border-radius:8px;margin-top:2px}
+.account[aria-expanded=true]{background:var(--raised)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:650;flex:none}
+.who{flex:1;min-width:0;line-height:1.25}.who b{display:block;font-weight:550}.who small{color:var(--muted);font-size:11px}
+.menu{position:absolute;left:0;bottom:50px;width:262px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.45);padding:6px;z-index:20}
+.menu .mhead{padding:8px 10px 10px;border-bottom:1px solid var(--border);margin-bottom:4px}.menu .mhead small{display:block;color:var(--muted);font-size:11.5px;margin-top:1px}
+.menu button{display:flex;width:100%;align-items:center;gap:10px;border:0;padding:8px 10px;border-radius:7px;text-align:left}
+.menu .ico{width:16px;text-align:center;color:var(--muted)}
+.menu .mval{margin-left:auto;color:var(--muted);font-size:12px}.menu kbd{margin-left:auto}
+.menu hr{border:0;border-top:1px solid var(--border);margin:4px 0}
+/* the Settings dialog */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.56);display:grid;place-items:center;z-index:30}
+.overlay.hide{display:none}
+.dialog{width:min(880px,94vw);height:min(610px,92vh);background:var(--surface);border:1px solid var(--border);border-radius:14px;display:grid;grid-template-columns:212px minmax(0,1fr);overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.5)}
+.dialog aside{border-right:1px solid var(--border);padding:12px 8px;display:flex;flex-direction:column;gap:1px;overflow:auto}
+.dialog aside .dtitle{font-weight:650;font-size:15px;padding:4px 10px 10px}
+.dialog aside button{border:0;text-align:left;padding:7px 10px;border-radius:7px;color:var(--muted)}
+.dialog aside button.on{background:var(--raised);color:var(--text);font-weight:550}
+.dialog aside .sep{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:12px 10px 4px}
+.dmain{display:flex;flex-direction:column;min-height:0}
+.dmain>header{display:flex;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);font-size:16px;font-weight:600}
+.dmain>header .close{margin-left:auto;border:0;font-size:18px;line-height:1;padding:2px 8px}
+.dbody{padding:2px 20px 10px;overflow:auto;flex:1}
+.srow{display:flex;align-items:center;gap:16px;padding:13px 0;border-bottom:1px solid var(--border)}
+.srow:last-child{border-bottom:0}
+.srow .l{flex:1;min-width:0}.srow .l small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.select{border:1px solid var(--border);border-radius:7px;padding:4px 10px;min-width:160px;display:flex;justify-content:space-between;gap:10px}
+.input{border:1px solid var(--border);border-radius:7px;padding:4px 10px;min-width:200px;background:var(--raised)}
+.toggle{width:34px;height:20px;border-radius:999px;background:var(--accent);position:relative;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;right:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.dfoot{padding:11px 20px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+.dfoot .right{margin-left:auto;display:flex;gap:8px;flex:none}
+.dfoot .right button{white-space:nowrap}
+/* builds, troubleshooting, documentation */
+.kv4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 18px;padding:12px 14px}
+.kv4 label{display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.subrow td{background:var(--bg)}
+.subrow td:first-child{padding-left:28px}
+.src{color:var(--faint);font-size:11px;text-align:right;white-space:nowrap}
+.tl td:first-child{color:var(--muted);text-align:right;width:74px;white-space:nowrap}
+.tl tr.bad td{background:var(--failbg)}
+.log{background:var(--bg);border-top:1px solid var(--border);padding:8px 14px;color:var(--muted);line-height:1.6}
+.docs{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px}
+.toc a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);text-decoration:none;cursor:pointer}
+.toc a.on{background:var(--raised);color:var(--text)}
+.toc .h{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:12px 8px 4px}
+.steps5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.steps5 .card{padding:12px}
+.steps5 .n{font-size:11px;color:var(--muted)}
+.steps5 dl{margin:8px 0 0;display:grid;gap:4px;font-size:12px}.steps5 dt{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em}.steps5 dd{margin:0 0 4px;overflow-wrap:anywhere}
+h2{font-size:16px;margin:0 0 4px}
+ul.plain{margin:6px 0 0;padding-left:18px;line-height:1.9}
+/* the page reflows when the AI coder column takes room */
+main{container-type:inline-size}
+@container (max-width:1080px){.cols{grid-template-columns:1fr}}
+@container (max-width:920px){.counts,.kv4{grid-template-columns:repeat(2,minmax(0,1fr))}.steps5{grid-template-columns:repeat(3,minmax(0,1fr))}.docs{grid-template-columns:180px minmax(0,1fr)}}
+/* AI coder column */
+.chat{width:372px;flex:none;border-left:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;min-height:0}
+.chat>header{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.seg{display:flex;border:1px solid var(--border);border-radius:7px;padding:2px;margin-left:auto}
+.seg button{border:0;padding:2px 10px;border-radius:5px;color:var(--muted)}.seg button.on{background:var(--raised);color:var(--text)}
+.chat .icon{border:0;padding:2px 6px;color:var(--muted)}
+.ctx{display:flex;flex-wrap:wrap;gap:5px;padding:8px 12px;border-bottom:1px solid var(--border);align-items:center;font-size:11px}
+.msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.msgs.hide{display:none}
+.facts{border:1px dashed var(--border);border-radius:8px;padding:8px 10px;font-size:12px}
+.facts label,.msg label{display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.msg{border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.55}
+.msg.me{background:var(--raised);align-self:flex-end;max-width:86%}
+.msg.ai{background:var(--said)}.msg.ai label{color:var(--accent)}
+.proposal{border:1px solid var(--border);border-radius:8px;background:var(--surface);margin-top:4px}
+.proposal .ph{display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--border)}
+.proposal .pf{display:flex;justify-content:space-between;padding:4px 10px}
+.plus{color:var(--pass)}.minus{color:var(--fail)}
+.proposal .pw{padding:6px 10px;color:var(--muted);font-size:11.5px;border-top:1px solid var(--border)}
+.proposal .pa{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--border)}
+.next{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.next button{padding:3px 8px;font-size:12px}
+.small{font-size:11.5px;margin-top:6px}
+.sugg{display:flex;flex-direction:column;gap:6px}.sugg button{text-align:left;padding:7px 10px}
+.composer{border-top:1px solid var(--border);padding:10px 12px}
+.composer .box{border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--faint);min-height:54px;background:var(--bg)}
+.cfoot{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px}
+.cfoot .send{margin-left:auto;border-radius:50%;width:28px;height:28px;padding:0}
+.chat.collapsed{width:46px}.chat.collapsed>*:not(header),.chat.collapsed header b,.chat.collapsed .seg{display:none}
+.chat.collapsed header{border:0;justify-content:center}
+/* New case wizard */
+.dialog.wizard{grid-template-columns:236px minmax(0,1fr)}
+.wstep{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:7px;color:var(--muted)}
+.wstep i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border);font-style:normal;font-size:11px}
+.wstep.done i{background:var(--accent);border-color:var(--accent);color:#fff}
+.wstep.on{background:var(--raised);color:var(--text);font-weight:550}.wstep.on i{border-color:var(--accent);color:var(--accent)}
+.wsum{margin-top:auto;border-top:1px solid var(--border);padding:12px 10px 4px;display:grid;gap:6px;font-size:12px}
+.wsum label{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.crit{border:1px solid var(--border);border-radius:9px;padding:11px 12px;margin:10px 0;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:start}
+.crit.warnc{border-color:var(--warn)}
+.crit .res{display:grid;justify-items:end;gap:3px}.crit .res small{color:var(--muted);font-size:11px}
+.crit small.w{display:block;color:var(--warn);font-size:11.5px;margin-top:5px}
+.blank{display:inline-block;border:1px solid var(--border);border-radius:6px;padding:0 8px;background:var(--raised);font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:12px}
+</style>
+</head>
+<body>
+<nav aria-label="Main">
+  <div class="brand">LangReplay<small>shop-assistant ▾ · local</small></div>
+  <div class="group">Work</div>
+  <a data-view="inbox">Inbox <span>2</span></a>
+  <a data-view="case" class="on">Cases <span>14</span></a>
+  <a data-view="run">Runs <span>27</span></a>
+  <div class="group">System</div>
+  <a data-view="builds" title="The local target runs a build that differs from its checkout">Builds <span class="navwarn">●</span></a>
+  <a data-view="trouble">Troubleshooting <span>3</span></a>
+  <div class="foot">
+    <div class="status"><span><span class="dot"></span>source</span><span><span class="dot"></span>develop</span></div>
+    <a data-view="docs">Documentation</a>
+    <button class="account" id="account" type="button" aria-haspopup="menu" aria-expanded="false">
+      <span class="avatar">MA</span><span class="who"><b>jordan</b><small>from git config</small></span><span class="muted">⋯</span>
+    </button>
+    <div class="menu hide" id="menu" role="menu" aria-label="Account">
+      <div class="mhead"><b>jordan</b><small>jordan@example.org · git config</small></div>
+      <button type="button" role="menuitem" data-go="settings"><span class="ico">⚙</span>Settings<kbd>Ctrl ,</kbd></button>
+      <button type="button" role="menuitem" id="theme"><span class="ico">◐</span>Theme<span class="mval">Dark</span></button>
+      <button type="button" role="menuitem" data-go="settings/shortcuts"><span class="ico">⌨</span>Keyboard shortcuts<kbd>?</kbd></button>
+      <button type="button" role="menuitem" data-go="docs"><span class="ico">▤</span>Documentation</button>
+      <button type="button" role="menuitem" data-go="docs"><span class="ico">✦</span>What's new<span class="mval">0.1.0</span></button>
+      <hr>
+      <button type="button" role="menuitem"><span class="ico">⚑</span>Report an issue<span class="mval">↗</span></button>
+    </div>
+  </div>
+</nav>
+
+<main>
+<!-- ============================== CASE ============================== -->
+<section id="case">
+  <div class="top">
+    <span class="crumb">Cases / <b class="mono">ebook-return-wrong-format</b></span>
+    <span class="chip">original</span><span class="muted">⇄</span>
+    <button type="button">candidate · run <span class="mono">20260115-101500</span> ▾</button>
+    <div class="search"><span>Search cases, runs, traces</span><kbd>⌘K</kbd></div>
+  </div>
+  <div class="page">
+    <div class="titlerow">
+      <h1>Printed-book return steps for an e-book</h1>
+      <span class="chip neutral">fix</span><span class="chip" title="Values are masked. Reveal works on this machine only.">masked</span>
+      <div class="right"><button type="button" data-go="newcase">New case</button><button type="button" title="langreplay verify --case ebook-return-wrong-format">Copy command</button><button type="button" class="primary">Replay ▸</button></div>
+    </div>
+    <p class="sub">Trace <span class="mono">7f3a9c0e…</span> · reviewed 1 of 5: “Wrong format: the customer bought an e-book.” · build <span class="mono">git:4c1e9a2 model=m2</span> on <span class="mono">develop</span></p>
+
+    <div class="card">
+      <div class="ladder" role="list" aria-label="Claim ladder">
+        <div class="rung" role="listitem"><i>✓</i><b>Suggested</b><small>a cause is written</small></div>
+        <div class="rung" role="listitem"><i>✓</i><b>Cited</b><small>2 of 2 anchors found<br>in the evidence</small></div>
+        <div class="rung" role="listitem"><i>✓</i><b>Reproduced</b><small>the baseline run<br>failed c1, c2, c3</small></div>
+        <div class="rung skip" role="listitem"><i>–</i><b>Isolated</b><small>not measured:<br>no probe ran</small></div>
+        <div class="rung" role="listitem"><i>✓</i><b>Fixed</b><small>4 of 4 approved<br>criteria pass</small></div>
+        <div class="rung" role="listitem"><i>✓</i><b>Guarded</b><small>41 of 41 guards<br>still pass</small></div>
+      </div>
+      <div class="three">
+        <div><label>Behaviour</label>Changed: the answer and the flow <span class="muted">· routing same</span></div>
+        <div><label>Reliability</label>Ran to the end <span class="muted">· 4.2 s · no step failed</span></div>
+        <div><label>Quality</label><span class="chip pass">4 of 4 approved criteria pass</span></div>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div class="card">
+        <header>
+          <div class="tabs"><button class="on" type="button">Steps</button><button type="button">Answer</button><button type="button">Raw</button></div>
+          <span class="right muted">3 same · 2 changed · 2 added · 0 removed · 1 uncertain</span>
+          <button type="button">First divergence <kbd>f</kbd></button>
+        </header>
+        <div class="diffhead"><span>Original · production</span><span></span><span>Candidate · this run</span></div>
+        <div class="fold">1 same step · receive</div>
+        <div class="drow add first"><div class="empty"></div><div class="m">+</div><div><span class="k">turn</span>asks <span class="mono">get_order</span><span class="why">first divergence · only the candidate has this step</span></div></div>
+        <div class="drow add"><div class="empty"></div><div class="m">+</div><div><span class="k">call</span><span class="mono">get_order {order_id: &lt;order_id&gt;}</span><span class="why mono">→ {items: ["The Quiet Orbit (e-book)"], format: "ebook"}</span></div></div>
+        <div class="drow chg"><div><span class="k">turn</span>asks <span class="mono">search_policies</span></div><div class="m">~</div><div><span class="k">turn</span>asks <span class="mono">search_policies</span><span class="why">decision changed: the request carries a format</span></div></div>
+        <div class="drow chg"><div><span class="k">call</span><span class="mono">search_policies {query}</span></div><div class="m">~</div><div><span class="k">call</span><span class="mono">search_policies {query, format}</span><span class="why">arguments and response changed · matched as the only search_policies on each side</span></div>
+          <div class="delta mono">
+            <div><s>args.format</s><span class="muted">—</span><span>→</span><span>"ebook"</span></div>
+            <div><s>policies[0].id</s><span>pol-11</span><span>→</span><span>pol-12</span></div>
+            <div><s>policies[0].title</s><span>Return a printed book</span><span>→</span><span>Return an e-book</span></div>
+          </div>
+        </div>
+        <div class="drow"><div><span class="k">turn</span>“Here is how. Printed books: pack the book, print the return label…”</div><div class="m">?</div><div><span class="k">turn</span>“Here is how. E-books: open your library, choose the e-book…”<span class="why">matched by position only: treat as uncertain</span></div></div>
+        <div class="fold">2 same steps · send, outcome: replied</div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <header>Criteria <span class="right muted">approved by jordan · 2026-01-15</span></header>
+          <table>
+            <thead><tr><th></th><th>Check</th><th>Original</th><th>Baseline</th><th>Candidate</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">c1</td><td><span class="mono">tool_called</span><br><span class="muted">get_order before search_policies</span></td><td><span class="chip fail">fail</span></td><td><span class="chip fail">fail</span></td><td><span class="chip pass">pass</span></td></tr>
+              <tr><td class="mono">c2</td><td><span class="mono">retrieved_contains</span><br><span class="muted">“E-books” in search_policies</span></td><td><span class="chip fail">fail</span></td><td><span class="chip fail">fail</span></td><td><span class="chip pass">pass</span></td></tr>
+              <tr><td class="mono">c3</td><td><span class="mono">contains</span><br><span class="muted">the answer gives the e-book steps</span></td><td><span class="chip fail">fail</span></td><td><span class="chip fail">fail</span></td><td><span class="chip pass">pass</span></td></tr>
+              <tr><td class="mono">c4</td><td><span class="mono">outcome_is</span><br><span class="muted">replied</span></td><td><span class="chip pass">pass</span></td><td><span class="chip pass">pass</span></td><td><span class="chip pass">pass</span></td></tr>
+              <tr><td class="mono">c5</td><td><span class="mono">max_tool_calls</span> <span class="chip none">proposed</span><br><span class="muted">at most 3 · counts for nothing until approved</span></td><td><span class="chip">pass</span></td><td><span class="chip">pass</span></td><td><span class="chip">pass</span></td></tr>
+            </tbody>
+          </table>
+          <div class="pad" style="border-top:1px solid var(--border);display:flex;gap:8px;align-items:center"><span class="muted">1 proposed criterion</span><button type="button" style="margin-left:auto">Review and approve…</button></div>
+        </div>
+
+        <div class="card">
+          <header>Cause <span class="right"><span class="chip pass">Cited</span></span></header>
+          <div class="pad">
+            The shop's policies were searched before the order was read.
+            <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+              <span class="chip pass mono">✓ step:tool/get_order#absent</span><span class="chip pass mono">✓ step:retrieval/search_policies#1</span>
+            </div>
+            <div class="said"><label>AI coder · a model wrote this</label>The first search carried no format, so the first policy on the topic was used <span class="chip pass mono">✓ step:retrieval/search_policies#1</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <header>Proofs <span class="right muted">from proofs.yaml</span></header>
+          <table><tbody>
+            <tr><td class="mono">git:4c1e9a2 model=m2</td><td><span class="chip pass">Fixed · Guarded</span></td><td class="muted">today 10:15</td></tr>
+            <tr><td class="mono">git:b7730d1 model=m2</td><td><span class="chip fail">c2 failed</span></td><td class="muted">yesterday</td></tr>
+            <tr><td class="mono">git:9d07b11 model=m1</td><td><span class="chip neutral">Reproduced</span></td><td class="muted">Mon</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== RUN ============================== -->
+<section id="run" class="hide">
+  <div class="top">
+    <span class="crumb">Runs / <b class="mono">20260115-101500</b></span>
+    <span class="chip">candidate</span><span class="chip">develop</span><span class="chip mono">git:4c1e9a2 model=m2</span>
+    <div class="search"><span>Search cases, runs, traces</span><kbd>⌘K</kbd></div>
+  </div>
+  <div class="page">
+    <div class="titlerow"><h1>Run of 15 traces</h1><div class="right"><button type="button">Export report ▾</button><button type="button" title="langreplay verify --run 20260115-101500">Copy command</button></div></div>
+    <p class="concl"><b>2 fixes verified, 2 fix cases still failing.</b> 7 cases have no approved criteria, so quality is not established for them.</p>
+    <div class="card">
+      <div class="counts">
+        <div><label>Ran</label><div class="n">15</div><p>replied 8 · handed off 5<br>failed to run 2</p></div>
+        <div><label>Behaviour</label><div class="n">9 <span class="muted" style="font-size:13px;font-weight:400">changed</span></div><p>routing 3 · answer 6 · flow 7<br>unchanged 4</p></div>
+        <div><label>Approved criteria</label><div class="n"><span style="color:var(--pass)">6</span> <span class="muted" style="font-size:13px;font-weight:400">passed</span> <span style="color:var(--fail)">2</span> <span class="muted" style="font-size:13px;font-weight:400">failed</span></div><p><span class="chip none">not evaluated 7</span></p></div>
+        <div><label>Guards</label><div class="n">41 <span class="muted" style="font-size:13px;font-weight:400">of 41 still pass</span></div><p>no regression</p></div>
+      </div>
+    </div>
+    <div class="banner">▲ 2 changed cases had a tool answer differently for the same arguments: those changes may come from the data, not the build.</div>
+    <div class="card" style="margin-top:14px">
+      <div class="filters"><span class="chip on">All 15</span><span class="chip">Fixed 2</span><span class="chip">Failing 2</span><span class="chip">Regressed 0</span><span class="chip">No criteria 7</span><span class="chip">Failed to run 2</span></div>
+      <table>
+        <thead><tr><th>Case</th><th>Role</th><th>Claim</th><th>Behaviour</th><th>Approved criteria</th><th>Ended</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">ebook-return-wrong-format</td><td>fix</td><td><span class="chip pass">Fixed · Guarded</span></td><td>answer, flow</td><td>4 of 4 pass</td><td>replied</td></tr>
+          <tr><td class="mono">gift-card-expiry-date</td><td>fix</td><td><span class="chip pass">Fixed · Guarded</span></td><td>answer</td><td>2 of 2 pass</td><td>replied</td></tr>
+          <tr><td class="mono">invoice-total-rounding</td><td>fix</td><td><span class="chip neutral">Reproduced</span></td><td>flow</td><td><span class="chip fail">c2 fails</span> 1 of 2</td><td>replied</td></tr>
+          <tr><td class="mono">tracking-timeout</td><td>fix</td><td><span class="chip neutral">Cited</span></td><td><span class="chip none">not comparable</span></td><td><span class="chip none">not evaluated</span></td><td><span class="chip fail">failed to run · tool timeout</span></td></tr>
+          <tr><td class="mono">delivery-time-answer</td><td>guard</td><td><span class="chip pass">Holds</span></td><td>flow</td><td>3 of 3 pass</td><td>replied</td></tr>
+          <tr><td class="mono">damaged-book-goes-to-claims</td><td>guard</td><td><span class="chip pass">Holds</span></td><td class="muted">unchanged</td><td>3 of 3 pass</td><td>handed off · damaged_item</td></tr>
+          <tr><td class="mono">invoice-copy-request</td><td>fix</td><td><span class="chip">Suggested</span></td><td>answer</td><td><span class="chip none">no approved criteria</span></td><td>replied</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="inbox" class="hide"><div class="page"><h1>Inbox</h1><p class="sub">Not drawn in this mock-up. See section 3.1 of DESIGN.md.</p></div></section>
+
+<!-- ============================== BUILDS ============================== -->
+<section id="builds" class="hide">
+  <div class="top"><span class="crumb"><b>Builds</b></span><div class="search"><span>Search cases, runs, traces</span><kbd>⌘K</kbd></div></div>
+  <div class="page">
+    <div class="titlerow"><h1>Builds</h1><div class="right"><button type="button">Check all targets</button></div></div>
+    <p class="sub">What each target runs now, and every build a run has measured. A target is rebuilt only with the <span class="mono">build</span> command in langreplay.yaml; LangReplay never pulls, switches branches or deploys.</p>
+    <div class="card">
+      <header>Targets now <span class="right muted">checked 14:03</span></header>
+      <table>
+        <thead><tr><th>Target</th><th>Environment</th><th>Running now</th><th>Checkout</th><th>Match</th><th>Health</th><th>Build</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">local</td><td>local</td><td><span class="mono">git:b7730d1</span><br><span class="muted">reported by GET /version</span></td><td><span class="mono">main @ 4c1e9a2</span><br><span class="muted">2 uncommitted files</span></td><td><span class="chip warn">differs</span><br><span class="muted">not rebuilt since your last commit</span></td><td>ok · 38 ms</td><td><span class="mono">make dev-up</span><br><span class="chip neutral">running 0:23</span></td></tr>
+          <tr><td class="mono">develop</td><td>develop</td><td><span class="mono">git:4c1e9a2</span><br><span class="muted">reported by GET /version</span></td><td><span class="mono">main @ 4c1e9a2</span></td><td><span class="chip neutral">matches</span></td><td>ok · 182 ms</td><td class="muted">no build command: deployed outside LangReplay</td></tr>
+        </tbody>
+      </table>
+      <div class="pad" style="border-top:1px solid var(--border);display:flex;gap:8px;align-items:center">
+        <b>Rebuild local</b><span class="mono muted">make dev-up · started 14:02 · 0:23</span>
+        <span style="margin-left:auto;display:flex;gap:8px"><button type="button">View full log</button><button type="button">Stop</button></span>
+      </div>
+      <div class="log mono">
+        [14:02:11] building image shop-assistant:dev from ../shop-assistant<br>
+        [14:02:29] image built · starting container on 127.0.0.1:8000<br>
+        [14:02:33] waiting for http://127.0.0.1:8000/health …<br>
+        <span style="color:var(--text)">next: check <span class="mono">version</span> again, then the row says matches or differs</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <header>Model gateway <span class="right muted">what the targets' agent calls for its model</span></header>
+      <table>
+        <thead><tr><th>Target</th><th>Gateway</th><th>Health</th><th>Default model</th><th>Models</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">local</td><td>OllaBridge · <span class="mono">http://127.0.0.1:11435</span></td><td>ok · 12 ms · mode gateway</td><td class="mono">qwen2.5-coder:14b</td><td>10 chat · 44 presets and workflows</td></tr>
+          <tr><td class="mono">develop</td><td><span class="chip none">not reported</span></td><td class="muted">—</td><td class="muted">—</td><td class="muted">add <span class="mono">gateway:</span> to the target</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <header>Builds measured <span class="right muted">sorted by last measured · no build is labelled best</span></header>
+      <table>
+        <thead><tr><th>Build</th><th>Branch</th><th>Last measured</th><th>Runs</th><th>Fixes verified</th><th>Fix cases failing</th><th>Guards</th><th>Failed to run</th><th></th></tr></thead>
+        <tbody>
+          <tr><td class="mono">git:4c1e9a2 · model=m2</td><td class="mono">main</td><td>today 10:15</td><td>3</td><td>2</td><td>2</td><td>41 of 41 pass</td><td>2</td><td><button type="button">Compare…</button></td></tr>
+          <tr><td class="mono">git:b7730d1 · model=m2</td><td class="mono">fix/order-format</td><td>yesterday</td><td>2</td><td>1</td><td>3</td><td><span class="chip fail">1 regressed</span> 40 of 41</td><td>0</td><td><button type="button">Compare…</button></td></tr>
+          <tr><td class="mono">git:9d07b11 · model=m1</td><td class="mono">main</td><td>Mon</td><td>4</td><td>0</td><td>4</td><td>41 of 41 pass</td><td>5</td><td><button type="button">Compare…</button></td></tr>
+          <tr><td class="mono">git:9d07b11+uncommitted · model=m1</td><td class="mono">main</td><td>Mon</td><td>1</td><td>0</td><td>4</td><td><span class="chip none">not run</span></td><td>1</td><td><button type="button">Compare…</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== TROUBLESHOOTING ============================== -->
+<section id="trouble" class="hide">
+  <div class="top"><span class="crumb"><b>Troubleshooting</b></span><div class="search"><span>Search runs, traces, tools, errors</span><kbd>⌘K</kbd></div></div>
+  <div class="page">
+    <div class="titlerow"><h1>Troubleshooting</h1><div class="right"><button type="button">Export for the tool owners ▾</button></div></div>
+    <p class="sub">Runs that broke and tool errors the agent got past. A trace that failed to run is not a decision of the agent and never counts as a wrong answer: its quality is <span class="chip none">not evaluated</span> until it runs.</p>
+    <div class="card">
+      <div class="counts">
+        <div><label>Runs needing attention</label><div class="n">2</div><p>of 3 runs with failures</p></div>
+        <div><label>Failed to run</label><div class="n">7 <span class="muted" style="font-size:13px;font-weight:400">traces</span></div><p>in 3 runs</p></div>
+        <div><label>Tool errors</label><div class="n">19 <span class="muted" style="font-size:13px;font-weight:400">calls</span></div><p>in 11 traces · the agent got past 12</p></div>
+        <div><label>Causes</label><div class="n">2 <span class="muted" style="font-size:13px;font-weight:400">verified</span></div><p>4 named by a rule, not verified</p></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <header><div class="tabs"><button type="button" class="on">By run</button><button type="button">By signature</button><button type="button">Failed traces</button></div></header>
+      <div class="filters"><span class="chip on">Needs attention</span><span class="chip">Target ▾</span><span class="chip">Tool ▾</span><span class="chip">Error class ▾</span><span class="chip">Cause ▾</span><span class="chip">Last 14 days ▾</span></div>
+      <table>
+        <thead><tr><th>Run</th><th>Target · build</th><th>Failed to run</th><th>Tool errors</th><th>Causes</th><th>Analysed</th><th></th></tr></thead>
+        <tbody>
+          <tr><td class="mono">▾ 20260115-101500</td><td>develop · <span class="mono">git:4c1e9a2</span></td><td>2</td><td>5 in 4 traces</td><td>1 verified · 1 not verified</td><td>10:16</td><td><span class="chip warn">needs attention</span></td></tr>
+          <tr class="subrow"><td><span class="mono">b21d44aa…</span> · case <span class="mono">tracking-timeout</span></td><td><span class="mono">track_shipment</span> · timeout</td><td><span class="chip fail">failed to run</span></td><td>where: the tool server</td><td><span class="chip none">not verified</span> rule tool-timeout</td><td></td><td><a class="link" data-go="record">Open record</a></td></tr>
+          <tr class="subrow"><td><span class="mono">e40c93d1…</span> · no case</td><td>model call · timed out</td><td><span class="chip fail">failed to run</span></td><td>where: the model's gateway</td><td><span class="chip neutral">verified</span> 3 tries of 20 s</td><td></td><td><a class="link">Open record</a></td></tr>
+          <tr class="subrow"><td>3 traces</td><td><span class="mono">search_policies</span> · rate limited (429)</td><td class="muted">the agent got past it</td><td>where: the tool server</td><td><span class="chip neutral">verified</span> answered alone</td><td></td><td><a class="link">Open group</a></td></tr>
+          <tr><td class="mono">▸ 20260114-171200</td><td>local · <span class="mono">git:b7730d1</span></td><td>0</td><td>3 in 3 traces</td><td>1 not verified</td><td>yesterday</td><td></td></tr>
+          <tr><td class="mono">▸ 20260112-093000</td><td>develop · <span class="mono">git:9d07b11</span></td><td>5</td><td>11 in 6 traces</td><td>2 not verified</td><td>Mon</td><td><span class="chip warn">needs attention</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== TROUBLESHOOTING RECORD ============================== -->
+<section id="record" class="hide">
+  <div class="top">
+    <span class="crumb"><a class="link" data-go="trouble">Troubleshooting</a> / Run <span class="mono">20260115-101500</span> / <b class="mono">Trace b21d44aa…</b></span>
+    <span style="margin-left:auto;display:flex;gap:8px;align-items:center"><button type="button">← Previous</button><span class="muted">1 of 2 failures</span><button type="button">Next →</button></span>
+  </div>
+  <div class="page">
+    <div class="titlerow">
+      <h1>Tool call timed out · <span class="mono" style="font-size:18px">track_shipment</span></h1>
+      <div class="right"><button type="button" class="primary">Retest the tool…</button><button type="button">Retry this trace</button><button type="button">Ask</button><button type="button">Copy for the team</button></div>
+    </div>
+    <p class="sub" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      <span class="chip fail">tool timed out</span><span class="chip neutral">confidence high · rule tool-timeout</span><span class="chip neutral">where: the tool server</span><span class="chip none">cause not verified</span>
+      <span class="muted">· case <span class="mono">tracking-timeout</span> · develop · <span class="mono">git:4c1e9a2</span> · record v1, read 10:16 by rules, no model</span>
+    </p>
+    <div class="card">
+      <div class="kv4">
+        <div><label>Step</label><span class="mono">track_shipment</span> <span class="muted">call 2 of 3</span></div>
+        <div><label>Error class</label>timeout</div>
+        <div><label>Message</label><span class="mono">ReadTimeout: no answer in 15 s</span></div>
+        <div><label>Arguments</label><span class="mono">{parcel: &lt;parcel&gt;}</span> <a class="link">Reveal</a></div>
+        <div><label>Limits</label>15 s per call · 2 tries <span class="muted">(from the trace)</span></div>
+        <div><label>Same signature</label>2 calls in run <span class="mono">20260112-093000</span></div>
+        <div><label>Earlier calls of this tool</label>1 answered in 0.8 s, this run</div>
+        <div><label>Evidence</label><a class="link">Trace</a> · <a class="link">Target log, 10:14–10:16</a></div>
+      </div>
+      <div class="pad" style="border-top:1px solid var(--border)"><b>What it is not</b>
+        <ul class="plain" style="margin-top:2px">
+          <li>Not a decision of the agent: no hand-off step ran, and the run ended in an error.</li>
+          <li>Not the model: its last turn finished in 1.2 s, before the call.</li>
+          <li>Not the network to the target: the target accepted the request and answered with the error.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="cols">
+      <div class="card">
+        <header>What happened <span class="right muted">from the trace and the target's log</span></header>
+        <table class="tl"><tbody>
+          <tr><td>+0.0 s</td><td>request accepted by the target</td><td class="src">trace</td></tr>
+          <tr><td>+0.1 s</td><td>turn asks <span class="mono">get_order</span> · answered in 0.4 s</td><td class="src">trace</td></tr>
+          <tr><td>+0.6 s</td><td>turn asks <span class="mono">track_shipment</span> · answered in 0.8 s</td><td class="src">trace</td></tr>
+          <tr><td>+1.6 s</td><td>turn asks <span class="mono">track_shipment</span> again, another parcel</td><td class="src">trace</td></tr>
+          <tr><td>+16.6 s</td><td>attempt 1: no answer within 15 s · retrying</td><td class="src">target log</td></tr>
+          <tr class="bad"><td>+31.7 s</td><td><span class="mono">track_shipment</span> failed: ReadTimeout</td><td class="src">trace</td></tr>
+          <tr class="bad"><td>+31.8 s</td><td>run ended: failed, no answer written</td><td class="src">trace</td></tr>
+        </tbody></table>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <header>Retest plan <span class="right"><span class="chip warn">needs your approval</span></span></header>
+          <div class="pad">
+            <b>1 call</b> · <span class="mono">track_shipment {parcel: &lt;parcel&gt;}</span>, the original arguments
+            <ul class="plain">
+              <li>On <span class="mono">develop</span>, never production</li>
+              <li>A read-only tool on the allow-list · no retries</li>
+              <li>Answers alone → the tool was not the cause</li>
+              <li>Times out again → the cause is verified, and the case reaches <b>Isolated</b></li>
+            </ul>
+            <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="primary">Approve and run</button><button type="button">Edit plan</button><span class="muted" style="margin-left:auto;align-self:center">planned for U4</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <header>Versions of this record</header>
+          <table><tbody><tr><td class="mono">v1</td><td>read 10:16 by rules</td><td class="muted">current</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== DOCUMENTATION ============================== -->
+<section id="docs" class="hide">
+  <div class="top"><span class="crumb"><b>Documentation</b></span><span class="chip">0.1.0 · offline</span><div class="search"><span>Search the documentation</span><kbd>/</kbd></div></div>
+  <div class="page">
+    <div class="docs">
+      <div class="toc">
+        <div class="h">Start</div><a>Getting started</a><a class="on">Workflows</a><a>What's new</a>
+        <div class="h">Concepts</div><a>The model</a><a>System replay</a><a>Outcomes</a><a>Alignment</a><a>The claim ladder</a>
+        <div class="h">Case files</div><a>Roles and approval</a><a>Checks</a><a>Anchors</a><a>Proofs</a>
+        <div class="h">Connecting</div><a>Sources</a><a>Targets</a><a>Builds and versions</a><a>Masking</a>
+        <div class="h">When something goes wrong</div><a>The target cannot be reached</a><a>The source rejected the keys</a><a>Steps were not recorded</a><a>A production target was refused</a><a>The evidence changed</a>
+      </div>
+      <div>
+        <h1>Workflows</h1>
+        <p class="sub">The path from a production failure to a verified fix. Each step names its screen, its command and the file it writes, so the UI and CI always do the same thing.</p>
+        <div class="steps5">
+          <div class="card"><div class="n">1</div><b>Import</b><dl><dt>Screen</dt><dd>Inbox</dd><dt>Command</dt><dd class="mono">langreplay import</dd><dt>Writes</dt><dd class="mono">.langreplay/traces/</dd></dl></div>
+          <div class="card"><div class="n">2</div><b>Replay</b><dl><dt>Screen</dt><dd>Runs, Builds</dd><dt>Command</dt><dd class="mono">langreplay replay</dd><dt>Writes</dt><dd class="mono">.langreplay/runs/</dd></dl></div>
+          <div class="card"><div class="n">3</div><b>Compare</b><dl><dt>Screen</dt><dd>Case · Steps</dd><dt>Command</dt><dd class="mono">langreplay diff</dd><dt>Writes</dt><dd>nothing</dd></dl></div>
+          <div class="card"><div class="n">4</div><b>State the fix</b><dl><dt>Screen</dt><dd>Case · Criteria</dd><dt>Command</dt><dd class="mono">langreplay case</dd><dt>Writes</dt><dd class="mono">cases/&lt;id&gt;/case.yaml</dd></dl></div>
+          <div class="card"><div class="n">5</div><b>Verify</b><dl><dt>Screen</dt><dd>Run, Case</dd><dt>Command</dt><dd class="mono">langreplay verify</dd><dt>Writes</dt><dd class="mono">cases/&lt;id&gt;/proofs.yaml</dd></dl></div>
+        </div>
+        <div class="card pad">
+          <h2>When a run breaks</h2>
+          <p class="muted" style="margin:0">A trace that failed to run goes to <a class="link" data-go="trouble">Troubleshooting</a>, never to the quality counts. Its record names what broke, where, and what it is not; a retest of the tool can verify the cause.</p>
+          <ul class="plain">
+            <li><a class="link">The target cannot be reached</a> <span class="muted">· shown on a run whose target did not answer</span></li>
+            <li><a class="link">Steps were not recorded</a> <span class="muted">· why step criteria say “not evaluated”</span></li>
+            <li><a class="link">Builds and versions</a> <span class="muted">· make Builds say what a target runs</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============================== AI CODER (a chat column beside every page) ============================== -->
+<aside class="chat" id="chat" aria-label="AI coder">
+  <header>
+    <b>AI coder</b>
+    <div class="seg" role="tablist"><button type="button" role="tab">Ask</button><button type="button" role="tab" class="on">Code</button></div>
+    <button type="button" class="icon" data-collapse title="Collapse (Ctrl J)" aria-label="Collapse the AI coder">⇥</button>
+  </header>
+  <div class="ctx" id="chat-ctx"></div>
+  <div class="msgs" id="chat-thread">
+    <div class="facts"><label>Measured · no model</label>Fixed · Guarded on <span class="mono">git:4c1e9a2</span>. First divergence: <span class="mono">get_order</span>, added.</div>
+    <div class="msg me">Why did the original give the steps for a printed book?</div>
+    <div class="msg ai"><label>Ask · 2 of 2 anchors verified</label>The first search carried no format, so the shop returned the first return policy, the one for printed books <span class="chip pass mono">✓ step:retrieval/search_policies#1</span>. The order was never read <span class="chip pass mono">✓ step:tool/get_order#absent</span>.</div>
+    <div class="msg me">Read the order before searching, and pass its format to search_policies.</div>
+    <div class="msg ai"><label>Code · proposed, not applied</label>
+      <div class="proposal">
+        <div class="ph"><b>Proposed change</b><span class="muted">2 files · +14 −3</span></div>
+        <div class="pf mono"><span>agent/tools.py</span><span><span class="plus">+9</span> <span class="minus">−1</span></span></div>
+        <div class="pf mono"><span>prompts/assistant.md</span><span><span class="plus">+5</span> <span class="minus">−2</span></span></div>
+        <div class="pw">In worktree <span class="mono">lr/ebook-return-wrong-format</span>. Your checkout is untouched.</div>
+        <div class="pa"><button type="button">View diff</button><button type="button" class="primary">Apply to my checkout</button></div>
+      </div>
+      <div class="next">Next: <button type="button" data-go="builds">Rebuild local</button><button type="button">Replay this case</button><button type="button">Verify</button></div>
+      <div class="muted small">Not verified yet. The case's level decides whether it worked.</div>
+    </div>
+  </div>
+  <div class="msgs hide" id="chat-start">
+    <div class="facts"><label>Measured · no model</label><span id="chat-facts"></span></div>
+    <div class="sugg" id="chat-sugg"></div>
+  </div>
+  <div class="composer">
+    <div class="box">Ask about this page, or ask for a fix…</div>
+    <div class="cfoot"><span class="chip neutral">OllaBridge · qwen2.5-coder:14b</span><span class="muted">never commits or pushes</span><button type="button" class="primary send" aria-label="Send">↑</button></div>
+  </div>
+</aside>
+
+<!-- ============================== NEW CASE (a wizard) ============================== -->
+<div class="overlay hide" id="newcase" role="dialog" aria-modal="true" aria-label="New case">
+  <div class="dialog wizard">
+    <aside>
+      <div class="dtitle">New case</div>
+      <div class="wstep done"><i>✓</i>Evidence</div>
+      <div class="wstep done"><i>✓</i>What it is</div>
+      <div class="wstep on"><i>3</i>Criteria</div>
+      <div class="wstep"><i>4</i>Cause</div>
+      <div class="wstep"><i>5</i>Review</div>
+      <div class="wsum">
+        <label>So far</label>
+        <div><span class="chip neutral">fix</span> <span class="mono">audiobook-return-wrong-format</span></div>
+        <div class="muted">Trace <span class="mono">5d18e7c2…</span> · ended replied · 7 steps</div>
+        <div class="said" style="margin-top:8px"><label style="color:var(--muted)">Review 1 of 5 · masked</label>“The customer bought the audiobook; the steps were for the paperback.”</div>
+      </div>
+    </aside>
+    <div class="dmain">
+      <header><span>Criteria</span><span class="muted" style="font-size:12px;font-weight:400;margin-left:10px">evaluated on the original as you write them</span><button type="button" class="close" data-close aria-label="Close">×</button></header>
+      <div class="dbody">
+        <div class="crit"><span class="mono muted">c1</span><div>must call <span class="blank">get_order ▾</span> before <span class="blank">search_policies ▾</span></div><div class="res"><span class="chip fail">fails on the original</span><small>✓ describes the failure</small></div></div>
+        <div class="crit"><span class="mono muted">c2</span><div>retrieval <span class="blank">search_policies ▾</span> must return <span class="blank">Audiobooks</span></div><div class="res"><span class="chip fail">fails on the original</span><small>✓ describes the failure</small></div></div>
+        <div class="crit warnc"><span class="mono muted">c3</span><div>must end <span class="blank">replied ▾</span><small class="w">Passes on the original, so it does not describe the failure. Keep it as a condition the fix must also meet, or remove it.</small></div><div class="res"><span class="chip pass">passes on the original</span></div></div>
+        <div style="display:flex;gap:8px;margin:12px 0"><button type="button">+ Add a criterion ▾</button><button type="button">Draft from the review with the AI coder</button></div>
+        <div class="banner" style="background:var(--raised);color:var(--text)">2 of 3 criteria fail on the original: this case can reach Fixed once they pass on a candidate.</div>
+        <p class="muted" style="font-size:12px;margin-top:12px">Nothing is approved here. On the last step you choose to approve the criteria as jordan now, or leave them proposed for review in the pull request.</p>
+      </div>
+      <div class="dfoot">Writes <span class="mono">cases/audiobook-return-wrong-format/case.yaml</span> on Create.<span class="right"><button type="button">Back</button><button type="button">Preview case.yaml</button><button type="button" class="primary">Next: Cause ▸</button></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== SETTINGS (a dialog, as in ChatGPT) ============================== -->
+<div class="overlay hide" id="settings" role="dialog" aria-modal="true" aria-labelledby="pane-title">
+  <div class="dialog">
+    <aside aria-label="Settings sections">
+      <div class="dtitle">Settings</div>
+      <button type="button" data-tab="general">General</button>
+      <button type="button" data-tab="profile">Profile</button>
+      <div class="sep">This project</div>
+      <button type="button" data-tab="project">Project</button>
+      <button type="button" data-tab="source">Trace source</button>
+      <button type="button" data-tab="targets">Targets</button>
+      <button type="button" data-tab="coder">AI coder</button>
+      <button type="button" data-tab="mcp">MCP</button>
+      <button type="button" data-tab="masking">Masking</button>
+      <button type="button" data-tab="outcomes">Outcomes and steps</button>
+      <div class="sep"></div>
+      <button type="button" data-tab="shortcuts">Keyboard shortcuts</button>
+      <button type="button" data-tab="about">About</button>
+    </aside>
+    <div class="dmain">
+      <header><span id="pane-title">General</span><button type="button" class="close" data-close aria-label="Close settings">×</button></header>
+      <div class="dbody">
+        <div data-pane="general" data-title="General">
+          <div class="srow"><div class="l">Theme<small>How LangReplay looks on this device: System, Dark or Light.</small></div><div class="select">Dark <span>▾</span></div></div>
+          <div class="srow"><div class="l">Density<small>Row height in tables.</small></div><div class="select">Compact <span>▾</span></div></div>
+          <div class="srow"><div class="l">Times<small>Relative (2 h ago) or absolute, local time or UTC.</small></div><div class="select">Relative · local <span>▾</span></div></div>
+          <div class="srow"><div class="l">Open a case at the first divergence<small>The comparison scrolls to the first step that changed.</small></div><div class="toggle" role="switch" aria-checked="true"></div></div>
+          <div class="srow"><div class="l">Show proposed criteria<small>Listed under the approved ones. They count for nothing until approved.</small></div><div class="toggle" role="switch" aria-checked="true"></div></div>
+          <div class="srow"><div class="l">Masked values<small>Values are always masked first. Reveal works per value, on this machine only.</small></div><span class="muted">always on</span></div>
+        </div>
+        <div data-pane="profile" data-title="Profile">
+          <div class="srow"><div class="l">Name used for approvals<small>Written as <span class="mono">approved_by</span> when you approve a criterion. Read from <span class="mono">git config user.name</span> until you change it here.</small></div><div class="input">jordan</div></div>
+          <div class="srow"><div class="l">E-mail<small>Shown here only. Never written to a case file.</small></div><span class="muted">jordan@example.org</span></div>
+          <div class="srow"><div class="l">Sign-in<small>None: LangReplay runs on this machine. A shared deployment would add sign-in here.</small></div><span class="muted">local</span></div>
+        </div>
+        <div data-pane="project" data-title="Project" data-scope="project">
+          <div class="srow"><div class="l">Project folder</div><span class="mono">~/work/shop-assistant</span></div>
+          <div class="srow"><div class="l">Configuration<small>Shared with your team through git.</small></div><span class="mono">langreplay.yaml</span></div>
+          <div class="srow"><div class="l">Cases folder</div><span class="mono">cases/</span></div>
+          <div class="srow"><div class="l">Local evidence<small><span class="mono">.langreplay/</span>: 212 traces, 27 runs. Ignored by git.</small></div><span>412 MB</span></div>
+          <div class="srow"><div class="l">Clear runs older than…<small>Shows how many runs and how much space first, then asks.</small></div><div class="select">30 days <span>▾</span></div></div>
+        </div>
+        <div data-pane="source" data-title="Trace source" data-scope="project">
+          <div class="srow"><div class="l">Kind</div><div class="select">Langfuse <span>▾</span></div></div>
+          <div class="srow"><div class="l">Host<small><span class="mono">${env:LANGFUSE_HOST}</span></small></div><span class="mono">https://langfuse.example.org</span></div>
+          <div class="srow"><div class="l">Public key<small>Read from the environment variable</small></div><span class="mono">LANGFUSE_PUBLIC_KEY</span><span class="chip neutral">set</span></div>
+          <div class="srow"><div class="l">Secret key<small>Read from the environment variable. Its value is never shown or stored.</small></div><span class="mono">LANGFUSE_SECRET_KEY</span><span class="chip neutral">set</span></div>
+          <div class="srow"><div class="l">Connection<small>There is no field for a key: export it in your shell or CI and name the variable here.</small></div><span class="muted">connected · 212 ms</span><button type="button">Test</button></div>
+        </div>
+        <div data-pane="targets" data-title="Targets" data-scope="project">
+          <table style="margin-top:8px">
+            <thead><tr><th>Name</th><th>Environment</th><th>Address</th><th>Checks</th><th></th></tr></thead>
+            <tbody>
+              <tr><td class="mono">local</td><td>local</td><td class="mono">http://127.0.0.1:8000/chat</td><td>version · health · build · logs</td><td><button type="button">Test</button></td></tr>
+              <tr><td class="mono">develop</td><td>develop</td><td class="mono">https://agent.develop.example.org/chat</td><td>version · health</td><td><button type="button">Test</button></td></tr>
+            </tbody>
+          </table>
+          <div style="padding:12px 0"><button type="button">+ Add target</button></div>
+        </div>
+        <div data-pane="coder" data-title="AI coder" data-scope="project">
+          <div class="srow"><div class="l">Provider<small>OllaBridge was found on this machine at <span class="mono">http://127.0.0.1:11435/v1</span>. Nothing is sent anywhere until you choose a provider.</small></div><div class="select">OllaBridge <span>▾</span></div></div>
+          <div class="srow"><div class="l">Model<small>Chat models only: presets and workflows are not offered for Code, because they may not call tools.</small></div><div class="select mono">qwen2.5-coder:14b <span>▾</span></div></div>
+          <div class="srow"><div class="l">Tool use<small>OllaBridge does not report it per model, so it was tested when this model was chosen for Code.</small></div><span class="chip neutral">tested · tool calls work</span></div>
+          <div class="srow"><div class="l">Key<small>Not needed from this machine. From a container or another host, set this variable.</small></div><span class="mono">OLLABRIDGE_API_KEY</span><span class="chip none">not needed here</span></div>
+          <div class="srow"><div class="l">Modes<small>Ask reads only. Code may propose changes.</small></div><div class="select">Ask and Code <span>▾</span></div></div>
+          <div class="srow"><div class="l">Repository it may change<small>From the <span class="mono">repo:</span> of target local. It writes only to its own worktree, one per proposal, under <span class="mono">.langreplay/worktrees/</span>.</small></div><span class="mono">../shop-assistant</span></div>
+          <div class="srow"><div class="l">Never<small>Commit, push, deploy, start a replay by itself, approve a criterion, edit a case file.</small></div><span class="muted">fixed</span></div>
+          <div class="srow"><div class="l">Token counts<small>OllaBridge answers without usage figures.</small></div><span class="muted">not reported</span></div>
+        </div>
+        <div data-pane="mcp" data-title="MCP" data-scope="project">
+          <div class="srow"><div class="l">LangReplay as an MCP server<small>For a coding agent in your editor, or any MCP client. stdio: <span class="mono">langreplay mcp</span> · HTTP: <span class="mono">http://127.0.0.1:7340/mcp</span>, behind the local token.</small></div><div class="toggle" role="switch" aria-checked="true"></div></div>
+          <div class="srow"><div class="l">Read tools<small class="mono">list_traces · get_trace · list_cases · get_case · list_runs · get_run_report · get_comparison · get_builds · list_failures · get_check_reference</small></div><span class="muted">on · masked</span></div>
+          <div class="srow"><div class="l"><span class="mono">propose_case</span><small>Writes a case with proposed criteria. Never approves them.</small></div><div class="select">Ask first <span>▾</span></div></div>
+          <div class="srow"><div class="l"><span class="mono">start_replay</span><small>local or develop only.</small></div><div class="select">Off <span>▾</span></div></div>
+          <div class="srow"><div class="l"><span class="mono">record_proofs</span><small>Appends what a run measured to each case's proofs.yaml.</small></div><div class="select">Ask first <span>▾</span></div></div>
+          <div class="srow"><div class="l">Client configuration<small class="mono">{"mcpServers": {"langreplay": {"command": "langreplay", "args": ["mcp"]}}}</small></div><button type="button">Copy</button></div>
+          <table style="margin:6px 0 10px">
+            <thead><tr><th colspan="5">The agent's MCP servers, for tool retests</th></tr><tr><th>Environment</th><th>Address</th><th>Tools</th><th>Read-only allow-list</th><th>Health</th></tr></thead>
+            <tbody>
+              <tr><td>local</td><td class="mono">http://127.0.0.1:8100/mcp</td><td>23</td><td>9 tools</td><td>ok · 9 ms</td></tr>
+              <tr><td>develop</td><td class="mono">https://mcp.develop.example.org/mcp</td><td>23</td><td>9 tools</td><td>ok · 140 ms · token <span class="mono">MCP_DEVELOP_TOKEN</span> set</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div data-pane="masking" data-title="Masking" data-scope="project">
+          <div class="srow"><div class="l">Built in<small>E-mail addresses, IP addresses, long digit runs, key-like secrets.</small></div><span class="muted">always on</span></div>
+          <div class="srow"><div class="l">Argument names<small>Values of these keys are always masked.</small></div><span class="mono">order_id</span></div>
+          <div class="srow"><div class="l">Patterns</div><span class="mono">order · ORD-\d{6}</span></div>
+          <div class="srow"><div class="l">Preview<small class="mono">jane@example.org asked about ORD-123456</small></div><span class="mono">&lt;email&gt; asked about &lt;order&gt;</span></div>
+        </div>
+        <div data-pane="outcomes" data-title="Outcomes and steps" data-scope="project">
+          <div class="srow"><div class="l">Rule 1<small class="mono">output.outcome equals handed_off → handed_off, reason output.reason</small></div><span class="muted">used by 61 traces</span></div>
+          <div class="srow"><div class="l">Default<small>An error or an empty output is failed; anything else replied.</small></div><span class="muted">used by 151 traces</span></div>
+          <div class="srow"><div class="l">Try it on a trace<small>Shows which rule decided and how each step was classified.</small></div><div class="select mono">7f3a9c0e… <span>▾</span></div></div>
+        </div>
+        <div data-pane="shortcuts" data-title="Keyboard shortcuts">
+          <div class="srow"><div class="l">Search anything</div><kbd>⌘K</kbd></div>
+          <div class="srow"><div class="l">Jump to the first divergence</div><kbd>f</kbd></div>
+          <div class="srow"><div class="l">Next and previous step</div><span><kbd>j</kbd> <kbd>k</kbd></span></div>
+          <div class="srow"><div class="l">Open Settings</div><kbd>Ctrl ,</kbd></div>
+          <div class="srow"><div class="l">Show these shortcuts</div><kbd>?</kbd></div>
+        </div>
+        <div data-pane="about" data-title="About">
+          <div class="srow"><div class="l">LangReplay<small>From production failure to verified fix.</small></div><span class="mono">0.1.0</span></div>
+          <div class="srow"><div class="l">Licence</div><span>Apache-2.0</span></div>
+          <div class="srow"><div class="l">What's new</div><a class="link" data-go="docs">Read the changelog</a></div>
+        </div>
+      </div>
+      <div class="dfoot" data-foot="personal">Saved for you only, in <span class="mono">~/.config/langreplay/ui.json</span>. Never in git.</div>
+      <div class="dfoot hide" data-foot="project">Changes <span class="mono">langreplay.yaml</span>, which your team shares. The change is shown before it is written.<span class="right"><button type="button">Discard</button><button type="button" class="primary">Review change…</button></span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Everything is in the address, so any state can be linked: #run, #builds, #trouble, #record, #docs,
+// #menu (the account menu open), #settings or #settings/<section>, #newcase (dialogs over the last page).
+var dialog = document.getElementById('settings'), wizard = document.getElementById('newcase');
+var menu = document.getElementById('menu'), account = document.getElementById('account'), chat = document.getElementById('chat');
+var lastView = 'case';
+
+// What the AI coder column holds on each page: its context chips, and for pages other than the case, the measured
+// facts and a few starting questions.
+var CONTEXT = {
+  case: { chips: ['case ebook-return-wrong-format', 'run 20260115-101500', 'repo ../shop-assistant @ 4c1e9a2'] },
+  run: { chips: ['run 20260115-101500', 'build git:4c1e9a2'], facts: '2 fixes verified, 2 fix cases still failing, 0 guards regressed, 2 traces failed to run.',
+         sugg: ['Why is invoice-total-rounding still failing c2?', 'Which changes may come from tool data, not the build?', 'Draft criteria for the 7 cases that have none'] },
+  builds: { chips: ['target local', 'running git:b7730d1', 'checkout 4c1e9a2'], facts: 'local differs from its checkout: it was not rebuilt after commit 4c1e9a2.',
+         sugg: ['What changed between git:b7730d1 and git:4c1e9a2?', 'Which cases moved between these two builds?'] },
+  trouble: { chips: ['troubleshooting · 3 runs'], facts: '7 traces failed to run in 3 runs; 2 causes verified, 4 named by a rule only.',
+         sugg: ['Which signature broke the most traces?', 'Is the track_shipment timeout new?'] },
+  record: { chips: ['record b21d44aa… v1', 'run 20260115-101500', 'repo ../shop-assistant @ 4c1e9a2'], facts: 'track_shipment timed out after 15 s × 2 tries; cause named by rule tool-timeout, not verified.',
+         sugg: ['Where does the agent set the 15 s limit for track_shipment?', 'Propose a change that answers with a hand-off instead of failing'] },
+  docs: { chips: ['docs · Workflows'], facts: 'Answers come from the documentation of 0.1.0 only, with the section cited.',
+         sugg: ['How do I make Builds say what develop runs?', 'What does Isolated need?'] },
+  inbox: { chips: ['inbox · 2 traces'], facts: '2 traces with a signal have no case yet.', sugg: ['Make a fix case from the bad review'] }
+};
+
+function fillChat(view) {
+  var c = CONTEXT[view] || CONTEXT.case;
+  document.getElementById('chat-ctx').innerHTML = '<span class="muted">Context</span>' +
+    c.chips.map(function (x) { return '<span class="chip neutral mono">' + x + ' ×</span>'; }).join('') + '<span class="chip none">+ add</span>';
+  var onCase = view === 'case';
+  document.getElementById('chat-thread').classList.toggle('hide', !onCase);
+  document.getElementById('chat-start').classList.toggle('hide', onCase);
+  if (!onCase) {
+    document.getElementById('chat-facts').textContent = c.facts;
+    document.getElementById('chat-sugg').innerHTML = c.sugg.map(function (s) { return '<button type="button">' + s + '</button>'; }).join('');
+  }
+}
+
+function openTab(tab) {
+  var pane = dialog.querySelector('[data-pane="' + tab + '"]') || dialog.querySelector('[data-pane="general"]');
+  dialog.querySelectorAll('[data-pane]').forEach(function (p) { p.classList.toggle('hide', p !== pane); });
+  dialog.querySelectorAll('[data-tab]').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === pane.dataset.pane); });
+  document.getElementById('pane-title').textContent = pane.dataset.title;
+  var project = pane.dataset.scope === 'project';
+  dialog.querySelector('[data-foot=personal]').classList.toggle('hide', project);
+  dialog.querySelector('[data-foot=project]').classList.toggle('hide', !project);
+}
+
+function show(hash) {
+  var parts = (hash || '').split('/'), view = parts[0] || lastView;
+  var inDialog = view === 'settings', inMenu = view === 'menu', inWizard = view === 'newcase';
+  if (inDialog || inMenu || inWizard) view = lastView;
+  var page = document.getElementById(view);
+  if (!page || page.tagName !== 'SECTION') view = 'case';
+  lastView = view;
+  var navView = view === 'record' ? 'trouble' : view;
+  document.querySelectorAll('nav a[data-view]').forEach(function (x) { x.classList.toggle('on', x.dataset.view === navView); });
+  document.querySelectorAll('main > section').forEach(function (s) { s.classList.toggle('hide', s.id !== view); });
+  dialog.classList.toggle('hide', !inDialog);
+  if (inDialog) openTab(parts[1] || 'general');
+  wizard.classList.toggle('hide', !inWizard);
+  fillChat(view);
+  menu.classList.toggle('hide', !inMenu);
+  account.setAttribute('aria-expanded', String(inMenu));
+}
+
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-view],[data-go],[data-tab],[data-close],#account,#theme');
+  if (t && t.id === 'theme') {
+    var root = document.documentElement, dark = root.dataset.theme === 'dark';
+    root.dataset.theme = dark ? 'light' : 'dark';
+    t.querySelector('.mval').textContent = dark ? 'Light' : 'Dark';
+    return;
+  }
+  if (t && t.id === 'account') { location.hash = menu.classList.contains('hide') ? 'menu' : lastView; return; }
+  if (t && t.dataset.view) { location.hash = t.dataset.view; return; }
+  if (t && t.dataset.go) { location.hash = t.dataset.go; return; }
+  if (t && t.dataset.tab) { location.hash = 'settings/' + t.dataset.tab; return; }
+  if ((t && t.hasAttribute('data-close')) || e.target === dialog || e.target === wizard) { location.hash = lastView; return; }
+  var fold = e.target.closest('[data-collapse]');
+  if (fold) { chat.classList.toggle('collapsed'); fold.textContent = chat.classList.contains('collapsed') ? '⇤' : '⇥'; return; }
+  if (!menu.classList.contains('hide') && !menu.contains(e.target)) location.hash = lastView;
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && [dialog, wizard, menu].some(function (x) { return !x.classList.contains('hide'); })) location.hash = lastView;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'j') { e.preventDefault(); document.querySelector('[data-collapse]').click(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); location.hash = 'settings'; }
+});
+window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
+show(location.hash.slice(1) || 'case');
+</script>
+</body>
+</html>

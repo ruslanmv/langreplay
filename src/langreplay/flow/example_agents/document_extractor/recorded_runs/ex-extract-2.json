@@ -1,0 +1,86 @@
+{
+ "id": "ex-extract-2",
+ "name": "document_extractor",
+ "timestamp": "2026-01-15T10:40:00.000Z",
+ "input": {
+  "question": "Extract the fields of contract B."
+ },
+ "output": null,
+ "metadata": {
+  "example": true
+ },
+ "observations": [
+  {
+   "id": "ex-extract-2-root",
+   "type": "SPAN",
+   "name": "LangGraph",
+   "startTime": "2026-01-15T10:40:00.000Z",
+   "parentObservationId": null,
+   "level": "ERROR",
+   "statusMessage": "extract_fields failed: the model did not answer in 60 s",
+   "endTime": "2026-01-15T10:41:00.120Z"
+  },
+  {
+   "id": "ex-extract-2-s1",
+   "type": "SPAN",
+   "name": "split_document",
+   "parentObservationId": "ex-extract-2-root",
+   "startTime": "2026-01-15T10:40:00.000Z",
+   "endTime": "2026-01-15T10:40:00.020Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "split_document"
+   }
+  },
+  {
+   "id": "ex-extract-2-s2",
+   "type": "SPAN",
+   "name": "extract_fields",
+   "parentObservationId": "ex-extract-2-root",
+   "startTime": "2026-01-15T10:40:00.070Z",
+   "endTime": "2026-01-15T10:40:02.270Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "extract_fields"
+   }
+  },
+  {
+   "id": "ex-extract-2-s2-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-extract-2-s2",
+   "startTime": "2026-01-15T10:40:00.090Z",
+   "endTime": "2026-01-15T10:40:02.190Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-extract-2-s3",
+   "type": "SPAN",
+   "name": "extract_fields",
+   "parentObservationId": "ex-extract-2-root",
+   "startTime": "2026-01-15T10:40:00.070Z",
+   "endTime": "2026-01-15T10:41:00.070Z",
+   "level": "ERROR",
+   "statusMessage": "the model did not answer in 60 s",
+   "metadata": {
+    "langgraph_node": "extract_fields"
+   }
+  },
+  {
+   "id": "ex-extract-2-s3-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-extract-2-s3",
+   "startTime": "2026-01-15T10:40:00.090Z",
+   "endTime": "2026-01-15T10:40:59.990Z",
+   "level": "ERROR",
+   "statusMessage": "the model did not answer in 60 s",
+   "model": "example-chat-model"
+  }
+ ],
+ "scores": []
+}

@@ -1,0 +1,151 @@
+{
+ "id": "ex-extract-1",
+ "name": "document_extractor",
+ "timestamp": "2026-01-15T10:00:00.000Z",
+ "input": {
+  "question": "Extract the fields of contract A."
+ },
+ "output": {
+  "answer": "A complete record."
+ },
+ "metadata": {
+  "example": true
+ },
+ "observations": [
+  {
+   "id": "ex-extract-1-root",
+   "type": "SPAN",
+   "name": "LangGraph",
+   "startTime": "2026-01-15T10:00:00.000Z",
+   "parentObservationId": null,
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "endTime": "2026-01-15T10:00:02.890Z"
+  },
+  {
+   "id": "ex-extract-1-s1",
+   "type": "SPAN",
+   "name": "split_document",
+   "parentObservationId": "ex-extract-1-root",
+   "startTime": "2026-01-15T10:00:00.000Z",
+   "endTime": "2026-01-15T10:00:00.020Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "split_document"
+   }
+  },
+  {
+   "id": "ex-extract-1-s2",
+   "type": "SPAN",
+   "name": "extract_fields",
+   "parentObservationId": "ex-extract-1-root",
+   "startTime": "2026-01-15T10:00:00.070Z",
+   "endTime": "2026-01-15T10:00:02.170Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "extract_fields"
+   }
+  },
+  {
+   "id": "ex-extract-1-s2-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-extract-1-s2",
+   "startTime": "2026-01-15T10:00:00.090Z",
+   "endTime": "2026-01-15T10:00:02.090Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-extract-1-s3",
+   "type": "SPAN",
+   "name": "extract_fields",
+   "parentObservationId": "ex-extract-1-root",
+   "startTime": "2026-01-15T10:00:00.070Z",
+   "endTime": "2026-01-15T10:00:02.470Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "extract_fields"
+   }
+  },
+  {
+   "id": "ex-extract-1-s3-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-extract-1-s3",
+   "startTime": "2026-01-15T10:00:00.090Z",
+   "endTime": "2026-01-15T10:00:02.390Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-extract-1-s4",
+   "type": "SPAN",
+   "name": "extract_fields",
+   "parentObservationId": "ex-extract-1-root",
+   "startTime": "2026-01-15T10:00:00.070Z",
+   "endTime": "2026-01-15T10:00:01.970Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "extract_fields"
+   }
+  },
+  {
+   "id": "ex-extract-1-s4-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-extract-1-s4",
+   "startTime": "2026-01-15T10:00:00.090Z",
+   "endTime": "2026-01-15T10:00:01.890Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-extract-1-s5",
+   "type": "SPAN",
+   "name": "merge_fields",
+   "parentObservationId": "ex-extract-1-root",
+   "startTime": "2026-01-15T10:00:02.520Z",
+   "endTime": "2026-01-15T10:00:02.530Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "merge_fields"
+   }
+  },
+  {
+   "id": "ex-extract-1-s6",
+   "type": "SPAN",
+   "name": "validate_record",
+   "parentObservationId": "ex-extract-1-root",
+   "startTime": "2026-01-15T10:00:02.580Z",
+   "endTime": "2026-01-15T10:00:02.590Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "validate_record"
+   }
+  },
+  {
+   "id": "ex-extract-1-s7",
+   "type": "SPAN",
+   "name": "store_record",
+   "parentObservationId": "ex-extract-1-root",
+   "startTime": "2026-01-15T10:00:02.640Z",
+   "endTime": "2026-01-15T10:00:02.840Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {
+    "langgraph_node": "store_record"
+   }
+  }
+ ],
+ "scores": []
+}

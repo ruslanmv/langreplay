@@ -1,0 +1,31 @@
+# Example: block a pull request when a fix case fails or a guard regresses.
+# Copy to .github/workflows/langreplay.yml in your agent's repository and adapt the "start the agent" step.
+# A template, not a tested workflow: it assumes a target named `ci` in your langreplay.yaml, and that the
+# package is installable (until it is published, install it from the repository URL instead).
+name: langreplay
+on: pull_request
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      LANGFUSE_HOST: ${{ secrets.LANGFUSE_HOST }}
+      LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+      LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install langreplay
+
+      # The evidence is not in git. Import the traces your cases point at.
+      - run: langreplay import langfuse --trace $(python -c "import glob, yaml; print(' '.join(yaml.safe_load(open(f))['source']['trace'] for f in glob.glob('cases/*/case.yaml')))")
+
+      # Start the build under test (your own command), then replay against it.
+      - run: ./scripts/start-agent.sh &
+      - run: langreplay replay --target ci --repo . --label ref=${{ github.head_ref }}
+
+      - run: langreplay verify --fail-on any --format md --out langreplay-report.md
+      - if: always()
+        run: cat langreplay-report.md >> "$GITHUB_STEP_SUMMARY"

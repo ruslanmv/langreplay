@@ -1,0 +1,12 @@
+# Only what the image build needs goes into the build context (see Dockerfile).
+*
+!pyproject.toml
+!setup.py
+!MANIFEST.in
+!README.md
+!LICENSE
+!docs/
+!src/
+**/__pycache__
+**/*.pyc
+**/*.egg-info

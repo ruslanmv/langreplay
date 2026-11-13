@@ -1,0 +1,18 @@
+# Local evidence and runs: traces can hold customer text. The folder also ignores itself.
+.langreplay/
+
+# Written by make: the demo projects and the container's chosen port (.run/langreplay.env).
+.run/
+
+# Secrets never belong in the repository. LangReplay does not read .env files; this is a safety net.
+.env
+.env.*
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+build/
+dist/
+*.egg-info/

@@ -1,0 +1,114 @@
+{
+ "id": "ex-sql-2",
+ "name": "sql_analyst",
+ "timestamp": "2026-01-15T10:12:00.000Z",
+ "input": {
+  "question": "Remove the test customers."
+ },
+ "output": {
+  "answer": "Refused: the query would change data."
+ },
+ "metadata": {
+  "example": true
+ },
+ "observations": [
+  {
+   "id": "ex-sql-2-root",
+   "type": "SPAN",
+   "name": "LangGraph",
+   "startTime": "2026-01-15T10:12:00.000Z",
+   "parentObservationId": null,
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "endTime": "2026-01-15T10:12:02.970Z"
+  },
+  {
+   "id": "ex-sql-2-s1",
+   "type": "SPAN",
+   "name": "call_model",
+   "parentObservationId": "ex-sql-2-root",
+   "startTime": "2026-01-15T10:12:00.000Z",
+   "endTime": "2026-01-15T10:12:01.300Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {}
+  },
+  {
+   "id": "ex-sql-2-s1-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-sql-2-s1",
+   "startTime": "2026-01-15T10:12:00.020Z",
+   "endTime": "2026-01-15T10:12:01.220Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-sql-2-s2",
+   "type": "SPAN",
+   "name": "tools",
+   "parentObservationId": "ex-sql-2-root",
+   "startTime": "2026-01-15T10:12:01.350Z",
+   "endTime": "2026-01-15T10:12:01.850Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {}
+  },
+  {
+   "id": "ex-sql-2-s2-0",
+   "type": "TOOL",
+   "name": "run_query",
+   "parentObservationId": "ex-sql-2-s2",
+   "startTime": "2026-01-15T10:12:01.370Z",
+   "endTime": "2026-01-15T10:12:01.770Z",
+   "level": "ERROR",
+   "statusMessage": "permission denied: read-only connection"
+  },
+  {
+   "id": "ex-sql-2-s3",
+   "type": "SPAN",
+   "name": "call_model",
+   "parentObservationId": "ex-sql-2-root",
+   "startTime": "2026-01-15T10:12:01.900Z",
+   "endTime": "2026-01-15T10:12:02.800Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {}
+  },
+  {
+   "id": "ex-sql-2-s3-0",
+   "type": "GENERATION",
+   "name": "ChatOpenAI",
+   "parentObservationId": "ex-sql-2-s3",
+   "startTime": "2026-01-15T10:12:01.920Z",
+   "endTime": "2026-01-15T10:12:02.720Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "model": "example-chat-model"
+  },
+  {
+   "id": "ex-sql-2-s4",
+   "type": "SPAN",
+   "name": "check_query",
+   "parentObservationId": "ex-sql-2-root",
+   "startTime": "2026-01-15T10:12:02.850Z",
+   "endTime": "2026-01-15T10:12:02.860Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {}
+  },
+  {
+   "id": "ex-sql-2-s5",
+   "type": "SPAN",
+   "name": "refuse",
+   "parentObservationId": "ex-sql-2-root",
+   "startTime": "2026-01-15T10:12:02.910Z",
+   "endTime": "2026-01-15T10:12:02.920Z",
+   "level": "DEFAULT",
+   "statusMessage": null,
+   "metadata": {}
+  }
+ ],
+ "scores": []
+}
