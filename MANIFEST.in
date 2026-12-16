@@ -1,3 +1,4 @@
 include README.md LICENSE CONTRIBUTING.md SECURITY.md setup.py
 recursive-include docs *.md
 recursive-include src/langreplay/ui/static *
+recursive-include src/langreplay/flow/example_agents *.py *.md *.json
