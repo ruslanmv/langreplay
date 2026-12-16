@@ -64,7 +64,7 @@ def test_the_page_and_its_files_are_served_with_a_strict_policy(ui):
     assert "script-src 'self'" in res.getheader("Content-Security-Policy")
     assert res.getheader("X-Frame-Options") == "DENY" and res.getheader("X-Content-Type-Options") == "nosniff"
     assert res.getheader("Access-Control-Allow-Origin") is None
-    for name, kind in (("app.js", "text/javascript"), ("dom.js", "text/javascript"), ("markdown.js", "text/javascript"), ("app.css", "text/css")):
+    for name, kind in (("app.js", "text/javascript"), ("dom.js", "text/javascript"), ("markdown.js", "text/javascript"), ("app.css", "text/css"), ("responsive.css", "text/css")):
         res, _ = ui.request(f"/static/{name}")
         assert res.status == 200 and res.getheader("Content-Type").startswith(kind)
     for path in ("/static/../pyproject.toml", "/static/..%2F..%2Fviews.py", "/static/nope.js", "/pyproject.toml"):

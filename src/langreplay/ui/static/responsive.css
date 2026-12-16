@@ -1,0 +1,106 @@
+/* Presentation-only upgrade. Classic remains the default. Shared responsive rules apply to both appearances.
+   Keep the existing status/claim colors and provenance semantics; styling never changes evaluation data. */
+.navlinks{min-width:0}
+.table-scroll{min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.table-scroll table{min-width:100%}
+.side-label{display:none}
+nav .brand{min-width:0}
+.top .right,.titlerow .right,.ftools,.cmd{min-width:0;max-width:100%;flex-wrap:wrap}
+.top select,.titlerow select,.fruntime select{min-width:0;max-width:100%}
+.cmd code,.crumb,.sub,.kv>div,.card>header,.md{overflow-wrap:anywhere;min-width:0}
+.dialog{max-height:calc(100dvh - 32px);overflow:auto}
+main{min-height:0}
+.fside,.fdetails,.fthread,.fchat,.flow{min-width:0}
+.fgallery{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+
+/* Premium: same routes, components, evidence and API; a calmer editorial workspace. */
+[data-layout=premium]{--bg:#101117;--surface:#181a23;--raised:#212430;--border:#313544;--text:#f2f3f8;--muted:#a9afbf;--faint:#858ca0;--accent:#a5a0ff;--neutralbg:#292d3b;--said:#26243c;--premium-shadow:0 6px 22px rgba(0,0,0,.16)}
+[data-layout=premium][data-theme=light]{--bg:#f4f6fb;--surface:#fff;--raised:#edf0f7;--border:#dce1ec;--text:#172033;--muted:#566176;--faint:#647087;--accent:#5148d6;--neutralbg:#e9edf5;--said:#eeecff;--premium-shadow:0 6px 22px rgba(36,45,75,.06)}
+[data-layout=premium] body{font-size:14px;line-height:1.55}
+[data-layout=premium] nav{width:232px;padding:20px 14px;gap:4px}
+[data-layout=premium] .brand{font-size:18px;font-weight:700;letter-spacing:-.04em;padding:4px 8px 14px}
+[data-layout=premium] nav .item{padding:10px 12px;border-radius:10px}
+[data-layout=premium] nav .item.on{box-shadow:inset 3px 0 var(--accent)}
+[data-layout=premium] .top{padding:14px 28px;min-height:58px;background:var(--surface)}
+[data-layout=premium] .page{padding:24px 28px 48px;max-width:1600px;margin-inline:auto}
+[data-layout=premium] h1{font-size:clamp(23px,2.4vw,30px);letter-spacing:-.035em}
+[data-layout=premium] h2{font-size:16px;letter-spacing:-.015em}
+[data-layout=premium] .card{border-radius:14px;box-shadow:var(--premium-shadow)}
+[data-layout=premium] .card>header{padding:13px 16px}
+[data-layout=premium] .pad{padding:14px 16px}
+[data-layout=premium] .stack,[data-layout=premium] .cols{gap:18px}
+[data-layout=premium] th,[data-layout=premium] td{padding:10px 14px}
+[data-layout=premium] .counts>div{padding:16px}
+[data-layout=premium] .counts .n{font-size:28px}
+[data-layout=premium] .chip{padding:3px 9px}
+[data-layout=premium] button,[data-layout=premium] select{border-radius:9px}
+[data-layout=premium][data-theme=dark] button.primary{color:#151328}
+[data-layout=premium] .fcanvas{padding:16px}
+[data-layout=premium] .flowsvg{border-radius:14px}
+[data-layout=premium] .fside{background:var(--surface)}
+[data-layout=premium] .fcard{padding:16px;border-radius:14px}
+[data-layout=premium] .dialog{border-radius:18px}
+
+/* Use the full viewport for content instead of squeezing it beside a permanent sidebar. */
+@media(max-width:760px){
+  html,body{height:100%;height:100dvh}
+  body{flex-direction:column;overflow:hidden;font-size:14px}
+  nav,[data-layout=premium] nav{width:100%;padding:5px 12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:0 8px;border-right:0;border-bottom:1px solid var(--border);z-index:5;flex:none}
+  nav .brand,[data-layout=premium] .brand{grid-column:1;grid-row:1;align-self:center;padding:4px 0;font-size:16px}
+  nav .brand small{font-size:11px}
+  nav .group,nav .status{display:none}
+  nav .navlinks{grid-column:1/-1;grid-row:2;display:flex;gap:3px;overflow-x:auto;scrollbar-width:thin}
+  nav .navlinks .item,[data-layout=premium] nav .navlinks .item{white-space:nowrap;flex:0 0 auto;min-height:44px;padding:8px 10px;gap:5px}
+  nav .foot{grid-column:2;grid-row:1;display:flex;align-items:center;margin:0;padding:0;border:0;gap:4px}
+  nav .foot>.item{min-height:44px;font-size:12px;padding:6px}
+  nav .foot>.account{width:auto;min-width:44px;min-height:44px;padding:6px;margin:0;justify-content:center}
+  nav .account .who,nav .account>.muted{display:none}
+  nav .menu{left:auto;right:0;bottom:auto;top:100%;width:min(270px,calc(100vw - 24px))}
+  nav .menu button{min-height:44px}
+  main{flex:1;min-width:0;width:100%;overflow:auto}
+  .page,.top,[data-layout=premium] .page,[data-layout=premium] .top{padding-inline:14px}
+  .page,[data-layout=premium] .page{padding-top:16px;padding-bottom:max(30px,env(safe-area-inset-bottom))}
+  .top,[data-layout=premium] .top{position:static;padding-block:9px;min-height:44px}
+  .top .right{margin-left:0;flex-wrap:wrap}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .counts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .counts>div:nth-child(2){border-right:0}
+  .counts>div:nth-child(-n+2){border-bottom:1px solid var(--border)}
+  .kv{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .table-scroll table{width:max-content;min-width:100%;max-width:none}
+  .table-scroll td{max-width:260px;overflow-wrap:anywhere}
+  button,select,.tabs button,.filters button,.cmd button{min-height:44px}
+  input,select,.toc input,.ftools input,.fconnect input,.fask input{font-size:16px}
+  .ladder{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rung:nth-child(4)::before{display:none}
+  .docs{grid-template-columns:minmax(0,1fr);gap:14px}
+  .md pre{max-width:100%}
+  .flowpage{height:auto}
+  .flow{grid-template-columns:minmax(0,1fr)}
+  .fcanvas,[data-layout=premium] .fcanvas{padding:10px 12px}
+  .flowsvg{height:clamp(260px,48vh,480px);flex:none}
+  .fside{border-left:0;border-top:1px solid var(--border)}
+  .ftools{flex-wrap:wrap}
+  .ftools input{flex:1 1 120px;width:auto;min-width:0}
+  .fdetails{flex:auto;max-height:none;overflow:visible}
+  .fthread{max-height:320px}
+  .fwelcome{margin:12px auto 0}
+  .fconnect,.fchoices,.fask{flex-wrap:wrap}
+  .fconnect input,.fask input{flex:1 1 150px}
+  .dialog{width:calc(100% - 24px)}
+}
+@media(max-width:540px){
+  .navlinks .item span{display:none}
+  .step-comparison .diffhead{display:none}
+  .step-comparison .drow{grid-template-columns:minmax(0,1fr)}
+  .drow .m{border:0;border-block:1px solid var(--border);padding:3px 8px}
+  .side-label{display:block;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.04em;margin-bottom:4px}
+  .delta div{grid-template-columns:minmax(0,1fr);gap:4px}
+  .answers{grid-template-columns:minmax(0,1fr)}
+  .answers>div:first-child{border-right:0;border-bottom:1px solid var(--border)}
+  .counts>div,[data-layout=premium] .counts>div{padding:10px}
+  .counts .n,[data-layout=premium] .counts .n{font-size:22px}
+  .rung{padding:0 3px;overflow-wrap:anywhere}
+  .rung small{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}

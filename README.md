@@ -155,6 +155,8 @@ Open an existing LangReplay project in a browser at `http://127.0.0.1:7340`. The
 | **Flow Studio** | Workflow graph, source evidence and observed execution paths |
 | **Documentation** | Documentation for the installed version |
 
+Choose **Account and appearance → Appearance** to switch between Classic and the optional Premium layout. Both support narrow mobile-sized viewports and preserve the same evidence, workflows and controls. The theme preference is independent. See [responsive appearance design](docs/ui/RESPONSIVE_PREMIUM.md).
+
 Core case authoring, import and replay remain CLI-driven in this release. The optional configured repair workflow adds its own approval-controlled actions. The app binds to loopback; it is not an authenticated public multi-tenant web service.
 
 ## Flow Studio
