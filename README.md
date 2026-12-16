@@ -1,37 +1,70 @@
+<div align="center">
+
+<img src="src/langreplay/ui/static/favicon.svg" width="72" height="72" alt="LangReplay logo">
+
 # LangReplay
 
-**From production failure to verified fix.**
+### From production failure to verified fix.
 
-Replay a real AI agent failure against a new build, compare the two runs step by step, and learn whether the fix
-actually worked, without breaking what already did.
+**The open-source replay and regression workbench for AI agents.**
 
-LangReplay sits on top of the trace store you already have. It does not collect traces and it is not another
-dashboard. It answers three questions:
+Replay real failures. Understand what changed. Verify the fix against approved criteria.<br>
+Ship improvements without losing the behavior that already works.
 
-1. What did the agent do differently this time?
-2. Do the criteria a person approved for this failure pass now?
-3. Do the cases that worked before still work?
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-6e69f5.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg)](pyproject.toml)
+[![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-6e69f5.svg)](pyproject.toml)
+[![Status: Alpha](https://img.shields.io/badge/status-alpha-d97706.svg)](docs/roadmap.md)
 
-It never says more than was measured. A different answer is not a better answer, and "not evaluated" is a result.
+[Quickstart](#quickstart) · [Flow Studio](#flow-studio) · [Langfuse integration](#connect-your-agent) · [CI/CD](#continuous-integration) · [MCP](#mcp-for-coding-agents) · [Documentation](#documentation)
 
-> Status: alpha (0.1.0). The command line and the file formats may still change.
+</div>
 
-## Try it in a minute
+---
 
-No keys, no network, no containers:
+## Why LangReplay?
+
+AI agents can fail in ways conventional tests struggle to explain. A tool is called in the wrong order. A retrieval step returns the wrong policy. A prompt change fixes one conversation but breaks another. A new model produces a different answer — but is it actually better?
+
+Observability tells you what happened. **LangReplay turns recorded executions into reproducible engineering cases.**
+
+Bring a trace from Langfuse or a file, run the same input against a development build, inspect the first divergence, and verify the outcome using criteria approved by a person. Keep successful cases as regression guards.
+
+No replacement for your trace store. No mandatory hosted service. No LLM judge deciding on its own whether your fix worked.
+
+| | What you can do |
+| :--- | :--- |
+| **Replay real failures** | Run the agent again with its model and tools in a non-production environment. |
+| **Compare behavior structurally** | Align model turns, tool calls and retrievals by their structure and identify the first divergence. |
+| **Verify with evidence** | Evaluate approved criteria against the original, baseline and candidate runs. |
+| **Protect working behavior** | Keep guard cases and measure regressions before release. |
+| **Understand the architecture** | Discover Python LangGraph workflows with Flow Studio; inspect source and recorded execution paths. |
+| **Work where you build** | Use the CLI, local web app, CI reports or Model Context Protocol (MCP). |
+
+> **Release status:** Alpha 0.1.0. LangReplay is Apache-2.0 licensed and intended for developers experimenting with evidence-driven agent testing. CLI and file formats may change. Planned capabilities are identified explicitly in the [roadmap](docs/roadmap.md).
+
+## Quickstart
+
+**Try a complete failure-to-fix workflow with invented data and no API keys.**
+
+Requirements: Python 3.10+ and Git. A virtual environment is recommended.
 
 ```bash
-pip install -e .
-```
+git clone https://github.com/ruslanmv/langreplay.git
+cd langreplay
 
-```bash
+python -m venv .venv
+source .venv/bin/activate              # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -e .
+
 langreplay demo
 ```
 
-The demo is a small scripted shop assistant for an invented bookshop, with a real bug: it searches the shop's
-policies without reading the order, so a customer who bought an e-book gets the return steps for a printed book.
-Three invented customer messages were answered by the buggy version; a reviewer flagged one. The
-demo replays them against the buggy build and the fixed build, then verifies:
+Repository access is required to clone. After dependencies are installed, the demo runs offline, without an LLM API, trace server or containers.
+
+The demo follows an invented bookshop assistant that gives printed-book return instructions to an e-book customer because it searches the policy before reading the order. The built-in example runs the original, buggy and fixed builds and checks both the fix and unaffected behavior.
+
+**Illustrative demo report** (the run ID and timing vary):
 
 ```text
 LangReplay — run 20260115-101500 on v2 (local) · agent=v2
@@ -42,261 +75,378 @@ Approved criteria              passed 10 · failed 0 · not evaluated 0
 Guards                         2 of 2 still pass
 
 Cases
-  Guard holds          damaged-book-goes-to-claims — A damaged book is handed to the claims team
-  Guard holds          delivery-time-answer — A delivery question is answered from the policy
-  Fixed · Guarded      ebook-return-wrong-format — Printed-book return steps for an e-book
-      c1   tool_called         pass           (original: fail) — get_order called 1 time
-      c2   retrieved_contains  pass           (original: fail) — found in 1 of 1 retrievals
-      c3   contains            pass           (original: fail) — the answer contains the text
-      c4   outcome_is          pass           (original: pass) — ended: replied
+  Guard holds          damaged-book-goes-to-claims
+  Guard holds          delivery-time-answer
+  Fixed · Guarded      ebook-return-wrong-format
+      c1   tool_called         pass           (original: fail)
+      c2   retrieved_contains  pass           (original: fail)
+      c3   contains            pass           (original: fail)
+      c4   outcome_is          pass           (original: pass)
 
 Result: 1 fix verified.
 ```
 
-Two conversations changed. One of them is a guard whose flow changed (the fixed assistant makes one more call) and which
-still holds. That is the point: changed is reported, and judged only against approved criteria.
+Two conversations changed, but both existing guards still pass. **Changed is not the same as improved.** The verdict follows the approved evidence, not the number of differences.
+
+The demo prints its generated project directory. Open that project in the browser:
+
+```bash
+langreplay -C /path/to/printed-demo-project ui --open
+```
 
 ## How it works
 
-```text
- trace store ──import──▶ original ──replay──▶ target (a build of your agent)
- (Langfuse, files)          │                      │
-                            └────── compare ◀──────┘ candidate
-                                       │
-              case files ──────────▶ verify ──▶ report (text · Markdown · JSON) ──▶ CI gate
+```mermaid
+flowchart LR
+    S["Langfuse / trace files"] --> I["Import original"]
+    I --> B["Replay baseline"]
+    I --> C["Replay candidate"]
+    B --> V["Align and compare"]
+    C --> V
+    K["Human-approved case criteria"] --> Q["Verify"]
+    V --> Q
+    Q --> R["Reports and CI gates"]
+    Q --> G["Optional repair workflow"]
 ```
 
-| Step | Command | What happens |
-|---|---|---|
-| Import | `langreplay import langfuse --trace <id>` or `import file traces.json` | The original run is saved locally as evidence. |
-| Replay | `langreplay replay --target local` | The original input is sent to a running build of your agent. The whole agent runs again, tools included. |
-| Compare | `langreplay diff <case or trace>` | The two runs are aligned by structure (tool and arguments, never position alone) and the first divergence is marked. |
-| State the fix | `langreplay case new <trace>` then edit and `case approve` | A small file says what a correct run must do. A person approves each criterion. |
-| Verify | `langreplay verify` | Criteria are evaluated on the original, the baseline and the candidate. Exit code 1 fails the build. |
+LangReplay stays outside your application's live request path. It reads traces after the fact, executes explicitly configured test targets, and produces local evidence and reviewable reports.
 
-## Use it on your agent
+| Stage | Command | Result |
+| :--- | :--- | :--- |
+| Import | `langreplay import langfuse --trace <id>` | Original evidence saved locally |
+| Reproduce | `langreplay replay --target local --role baseline` | Measure the unfixed build |
+| Replay | `langreplay replay --target local` | Measure the candidate build |
+| Compare | `langreplay diff <case-or-trace>` | Aligned steps and first divergence |
+| Define | `langreplay case new <trace>` | A versionable failure or guard case |
+| Approve | `langreplay case approve <case> --by <reviewer>` | Human-approved criteria |
+| Verify | `langreplay verify --record` | Evidence-backed verdict and proof record |
 
-```bash
-langreplay init
-```
+### The claim ladder: proof, not promises
 
-Edit `langreplay.yaml`: point a target at your agent and, if you use Langfuse, export `LANGFUSE_HOST`,
-`LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`.
+Each fix case reports the strongest claim supported by its evidence and what is missing for the next claim.
 
-```yaml
-targets:
-  local:
-    kind: http
-    environment: local                       # required; production is refused
-    url: http://127.0.0.1:8000/chat
-    body: {message: "$input.message"}
-    response: {output: reply, trace_id: trace_id}
-    trace: {from: source, wait_s: 30}        # read the candidate's steps from the trace store
-```
+| Claim | What it establishes |
+| :--- | :--- |
+| **Suggested** | A cause has been proposed, but not checked. |
+| **Cited** | The cause's anchors exist in the original evidence. |
+| **Reproduced** | The unfixed build fails the same approved criteria. |
+| **Isolated** | A controlled change flips the result. The probe interface exists; an implementation is planned. |
+| **Fixed** | Approved deterministic criteria demonstrate that the original failure is corrected on the candidate. |
+| **Guarded** | The fix is verified and all guards in the verification still pass. |
 
-```bash
-langreplay import langfuse --trace 7f3a9c0e
-```
+An LLM or external judge may provide an additional assessment, but cannot independently establish a Fixed claim. Proposed criteria do not count until approved. Criteria that need missing execution steps report **not evaluated**, not pass. A condition already satisfied in the original does not demonstrate that a failure was fixed.
 
-```bash
-langreplay case new 7f3a9c0e --id wrong-format --title "Printed-book return steps for an e-book"
-```
+See [concepts](docs/concepts.md) and [case files](docs/case-file.md) for precise claim semantics.
 
-Write what a correct run must do in `cases/wrong-format/case.yaml`:
-
-```yaml
-id: wrong-format
-role: fix
-source: {trace: 7f3a9c0e..., store: langfuse}
-evidence_hash: sha256:...
-cause:
-  statement: The shop's policies were searched before the order was read.
-  anchors: ["step:tool/get_order#absent", "step:retrieval/search_policies#1"]
-criteria:
-  - {id: c1, check: tool_called, tool: get_order, before: search_policies}
-  - {id: c2, check: retrieved_contains, tool: search_policies, value: "E-books"}
-```
-
-```bash
-langreplay case approve wrong-format --by jordan
-```
-
-```bash
-langreplay replay --target local --role baseline
-```
-
-Make your fix, restart the agent, then:
-
-```bash
-langreplay replay --target local --repo ../my-agent --label model=my-model
-```
-
-```bash
-langreplay verify --record
-```
-
-The case file holds a pointer to the evidence and a hash of it, never the customer's words. It lives in your
-repository and is reviewed like code. Evidence stays in `.langreplay/`, which ignores itself in git.
-
-## The claim ladder
-
-Every fix case carries the highest level that was measured, and says what is missing for the next one.
-
-| Level | It means |
-|---|---|
-| Suggested | Someone wrote a cause. Nothing checked it. |
-| Cited | Every anchor of the cause exists in the original evidence. Checked by code, not by a model. |
-| Reproduced | A replay of the unfixed build (`--role baseline`) failed the same approved criteria. |
-| Isolated | A rerun that changed one thing flipped the result. The port exists; no probe ships yet. |
-| Fixed | The approved criteria fail on the original and all pass on the candidate. |
-| Guarded | Fixed, and every guard case in the same verification still passes. |
-
-Rules the tool keeps:
-
-- Criteria that already pass on the original do not describe the failure, so passing them proves no fix.
-- A proposed criterion is evaluated and shown, and counts for nothing until a person approves it.
-- A `judge` criterion (an external or LLM judge) is shown apart and can never make a case Fixed.
-- A criterion that needs the steps is **not evaluated** when the candidate's steps were not recorded.
-
-## What it reads and what it runs against
-
-| | Supported | Notes |
-|---|---|---|
-| Sources | Langfuse (REST API), JSON and JSONL files in LangReplay, Langfuse or OTLP format | OTLP reading is experimental. |
-| Targets | `http`, `command` (stdin/stdout), `python` (`module:function`) | A target must declare its environment. |
-| Checks | `outcome_is`, `tool_called`, `tool_not_called`, `max_tool_calls`, `no_error`, `contains`, `not_contains`, `regex`, `retrieved_contains`, `judge` | See [docs/case-file.md](docs/case-file.md). |
-| Reports | text, Markdown, JSON | Masked by default; `--reveal` shows values on your machine. |
-
-## In CI
-
-```bash
-langreplay verify --fail-on any --format md --out langreplay-report.md
-```
-
-Exit code 1 means an approved criterion failed on a fix case or a guard regressed; `--fail-on criteria`,
-`regression` or `none` narrows it. Templates for GitHub Actions and GitLab CI are in [examples/ci](examples/ci);
-they are starting points and have not been run in a real pipeline yet.
-
-## In a browser
+## Local workbench
 
 ```bash
 langreplay ui --open
 ```
 
-starts the local web app at `http://127.0.0.1:7340`: cases with their claim ladder and the step-by-step
-comparison, runs with their report, builds measured, a trace's steps, and the documentation of the installed
-version. It is read-only in this release, answers only requests addressed to this machine, and shows every value
-masked. Nothing to install beyond LangReplay itself: no Node, no build step.
+Open an existing LangReplay project in a browser at `http://127.0.0.1:7340`. The built-in UI requires no Node.js frontend build.
 
-### Flow Studio: see your agent's workflow and ask about it
+| Workspace | What it provides |
+| :--- | :--- |
+| **Cases** | Approved criteria, claim status, evidence and step-by-step comparisons |
+| **Runs** | Replay results, verification reports and execution outcomes |
+| **Builds** | The builds measured and their recorded results |
+| **Traces** | Recorded steps, inputs, outputs and errors with display masking |
+| **Flow Studio** | Workflow graph, source evidence and observed execution paths |
+| **Documentation** | Documentation for the installed version |
 
-**Flow Studio** in the web app connects an agent's repository (a folder on this machine), reads its LangGraph
-workflow from the source without running it, and draws it as an interactive graph. Click a step to see what it
-does and where it is implemented, and ask the AI Architect about it; every statement shows its evidence and
-whether it was read from the source, deduced, or is not known. Five example agents, one per common architecture,
-are built in.
+Core case authoring, import and replay remain CLI-driven in this release. The optional configured repair workflow adds its own approval-controlled actions. The app binds to loopback; it is not an authenticated public multi-tenant web service.
+
+## Flow Studio
+
+**See the architecture behind an agent's behavior.**
+
+Connect a local checkout, discover its Python LangGraph workflow without executing its source, inspect individual steps, and explore how recorded executions traverse the graph.
 
 ```bash
 langreplay flow discover ~/work/my-agent
+langreplay flow ask "Which paths reach the end without a check?"
+langreplay flow observe
 ```
+
+Flow Studio separates source-verified facts, deductions, unresolved behavior and observed execution evidence. Each answer from the AI Architect is grounded in the workflow context and its evidence. The architect can use built-in rules or a configured model.
+
+- **Discover:** read LangGraph nodes, edges, routers, tool nodes and source references.
+- **Explore:** pan, zoom and inspect steps, prompts, tools and implementation locations.
+- **Ask:** investigate the workflow with evidence-linked answers.
+- **Observe:** overlay imported traces, visited steps, timing, errors and unmatched observations.
+
+Explore five built-in architecture examples:
 
 ```bash
-langreplay flow ask "Which paths reach the end without a check?"
+langreplay flow examples
+langreplay flow discover --example research_assistant
 ```
 
-With traces imported from Langfuse or from files, **Observed** lays recorded executions over the graph: the path
-taken, time per step, errors, and what could not be matched.
+The current discovery adapter targets Python LangGraph; other frameworks are detected rather than automatically reconstructed. Visual workflow experiments and replay directly from Flow Studio are planned.
 
-Discovery, the graph, step details, the answers and the observed mode are built. Experiments and their replay
-from Flow Studio are planned: [docs/flow-studio.md](docs/flow-studio.md) says exactly what exists.
+[Explore Flow Studio →](docs/flow-studio.md)
 
-### In a container, with make
+## Connect your agent
 
-On Linux, macOS or WSL, with Docker and Compose v2:
+LangReplay works with an existing observability system and development target. The following example assumes a local agent exposes a JSON HTTP chat endpoint that returns a reply and a candidate trace ID.
+
+### 1. Initialize a project
+
+```bash
+langreplay init
+```
+
+Edit the generated `langreplay.yaml`:
+
+```yaml
+source:
+  kind: langfuse
+  host: ${env:LANGFUSE_HOST}
+
+targets:
+  local:
+    kind: http
+    environment: local
+    url: http://127.0.0.1:8000/chat
+    body:
+      message: "$input.message"
+    response:
+      output: reply
+      trace_id: trace_id
+    trace:
+      from: source
+      wait_s: 30
+```
+
+Adapt the input and response mapping to your agent. LangReplay also supports command-line and in-process Python targets; a target can return a complete trace directly instead of a trace ID.
+
+### 2. Import original evidence
+
+Connect to Langfuse Cloud or a compatible self-hosted Langfuse instance using project credentials:
+
+```bash
+export LANGFUSE_HOST=https://cloud.langfuse.com
+# Set LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY securely in your environment.
+
+langreplay import langfuse --trace YOUR_TRACE_ID
+```
+
+Or import traces from a file:
+
+```bash
+langreplay import file traces.json
+```
+
+The Langfuse adapter uses the public REST API to read traces, observations and scores. It does not collect production telemetry or modify the trace store. Verify API compatibility and project permissions for your deployment.
+
+### 3. Define what correct means
+
+```bash
+langreplay case new YOUR_TRACE_ID --id wrong-format \
+  --title "Printed-book return steps for an e-book"
+```
+
+Edit `cases/wrong-format/case.yaml`, keeping its generated identity, source and evidence hash. For example, add these illustrative cause anchors and criteria:
+
+```yaml
+cause:
+  statement: The shop's policies were searched before the order was read.
+  anchors:
+    - "step:tool/get_order#absent"
+    - "step:retrieval/search_policies#1"
+
+criteria:
+  - id: c1
+    check: tool_called
+    tool: get_order
+    before: search_policies
+  - id: c2
+    check: retrieved_contains
+    tool: search_policies
+    value: E-books
+```
+
+Review the evidence and criteria, then approve them as a person:
+
+```bash
+langreplay case approve wrong-format --by jordan
+```
+
+A case stores its evidence reference and hash. Do not copy personal data or secrets into case criteria, titles or causes; these files may be reviewed in Git.
+
+### 4. Replay and verify
+
+Run the unfixed development build first:
+
+```bash
+langreplay replay --target local --role baseline
+```
+
+Make your change, restart your development agent, then run:
+
+```bash
+langreplay replay --target local --repo ../my-agent --label model=my-model
+langreplay diff wrong-format
+langreplay verify --record
+```
+
+Now you have a comparison, a verdict and a proof record for the case. Add guard cases representing existing behavior before relying on the result for a release.
+
+[Adapter configuration →](docs/adapters.md) · [Case format and checks →](docs/case-file.md)
+
+## Integrations
+
+| Integration | Current support |
+| :--- | :--- |
+| **Langfuse** | Read-only REST trace import; cloud or compatible self-hosted host |
+| **JSON / JSONL** | LangReplay and Langfuse trace formats |
+| **OpenTelemetry (OTLP)** | Experimental file import |
+| **HTTP agents** | JSON request/response mappings and candidate trace retrieval |
+| **Command-line agents** | JSON over stdin/stdout |
+| **Python agents** | Callable target using `module:function` |
+| **LangGraph** | Static discovery and runtime overlays in Flow Studio |
+| **MCP clients** | Local stdio server with masked read tools and opt-in writes |
+| **GitHub Actions / GitLab CI** | Example workflow templates |
+| **SelfRepair / GitPilot** | Optional human-approved repair integration |
+
+**Built-in checks:** `outcome_is`, `tool_called`, `tool_not_called`, `max_tool_calls`, `no_error`, `contains`, `not_contains`, `regex`, `retrieved_contains` and `judge`. Reports support text, Markdown and JSON.
+
+## Continuous integration
+
+Make verification part of your development workflow:
+
+```bash
+langreplay verify --fail-on any --format md --out langreplay-report.md
+```
+
+The command returns exit code 1 for the selected criterion failures or guard regressions. Use `--fail-on criteria`, `regression` or `none` to narrow policy. Inspect missing evidence and not-evaluated checks separately; an exit code of zero is not proof of complete coverage.
+
+Starter templates: [GitHub Actions](examples/ci/github-actions.yml) · [GitLab CI](examples/ci/gitlab-ci.yml).
+
+These templates require adaptation and have not been validated in a real external pipeline. Install from an authorized checkout until distribution is confirmed. Use approved sanitized fixtures, restricted credentials and an isolated target; never expose production trace credentials to untrusted pull request jobs.
+
+## AI-assisted repair
+
+**Evidence first. Human approval before a patch. Verification before a draft PR.**
+
+LangReplay integrates with configured SelfRepair and GitPilot services to support a controlled repair lifecycle:
+
+```mermaid
+flowchart TD
+    F["Approved failing case"] --> P["SelfRepair / GitPilot: read-only plan"]
+    P --> H{"Human approves plan and scope?"}
+    H -->|No| N["Stop"]
+    H -->|Yes| W["Patch in disposable workspace"]
+    W --> V["LangReplay replays fix and guards"]
+    V -->|Verified| D["Draft PR eligible for review"]
+    V -->|Not verified| E["Report evidence and limitations"]
+```
+
+LangReplay owns evidence and verification; the external repair service owns orchestration, patch creation and PR submission. The repair integration does not make LangReplay an autonomous code-editing agent. A model's assertion that it fixed something is never sufficient.
+
+[Repair contract and configuration →](docs/repair.md)
+
+## MCP for coding agents
+
+Expose a project's evidence to an MCP-compatible coding assistant over stdio:
+
+```json
+{
+  "mcpServers": {
+    "langreplay": {
+      "command": "langreplay",
+      "args": ["-C", "/path/to/project", "mcp"]
+    }
+  }
+}
+```
+
+Ask a connected assistant which cases failed, where the candidate first diverged, what a run actually measured, or which guards regressed.
+
+Read operations are masked by default. Write tools are explicitly enabled per project and cannot approve criteria. Remote HTTP transport is planned, not shipped.
+
+[Full MCP reference →](docs/mcp.md)
+
+## Run with Docker
+
+On Linux, macOS or WSL with Docker and Compose v2:
 
 ```bash
 make install
-```
-
-```bash
 make start
 ```
 
-`make install` creates `.venv` (with uv when it is installed) and builds the image. `make start` builds the image if
-needed, creates the demo project in `.run/demo` on the first run, starts the container, waits until
-`/api/health` answers, and prints the address. On WSL the same address opens in the Windows browser.
+This builds the image, prepares a demo project if needed, waits for health, and prints the local browser URL. The service tries port 7340 first and selects another free port when necessary.
 
-**Ports.** The app tries 7340 first. A port is skipped when something listens on it on this machine, when a Docker
-container publishes it, or, on WSL, when a Windows program holds it; the next free one is used and `make start`
-says which. The choice is kept in `.run/langreplay.env`, so the address stays the same across restarts while the
-port is free. `make port` shows what it would pick and why.
+| Command | Purpose |
+| :--- | :--- |
+| `make start PROJECT=~/work/my-agent` | Serve an existing LangReplay project |
+| `make start PORT=7400` | Try a preferred port |
+| `make status` / `make logs` | Inspect service and logs |
+| `make stop` / `make restart` | Manage the container |
+| `make ui` | Run the local UI without Docker |
+| `make port` / `make help` | Inspect port selection and commands |
 
-| Command | What it does |
-|---|---|
-| `make start PROJECT=~/work/my-agent` | Serve another LangReplay project (a folder with `langreplay.yaml`) |
-| `make start PORT=7400` | Try 7400 first, instead of the remembered port |
-| `make status` · `make logs` | The container, its address and health · its log |
-| `make stop` · `make restart` | Stop and remove the container (files stay) · stop, then start on the same port |
-| `make ui` | The same app without a container, on a free port |
-| `make help` | Every target |
+The container is designed to bind locally, run as your user, use a read-only root filesystem and drop Linux capabilities. Project files persist after the container stops.
 
-The container listens on 127.0.0.1 only, runs as your user so files it writes in the project stay yours, has a
-read-only root file system and no Linux capabilities, and is removed by `make stop`.
+## Trust, safety and limitations
 
-## Repair with SelfRepair and GitPilot
+LangReplay is designed to make uncertainty visible.
 
-A fix case can be repaired from its page: **Propose a fix** sends sanitized evidence to SelfRepair for a
-read-only plan by GitPilot, a person approves the plan and its file scope, the patch is made in a disposable
-workspace, and LangReplay replays the case and its guards on it before a draft pull request can be opened.
-LangReplay never edits code, and "verified" comes only from its own replay. See [docs/repair.md](docs/repair.md)
-for the contract, the setup and the safety rules. SelfRepair implements its side as `/v1/agent-repairs`.
+- **Replay is re-execution, not video playback.** Live tools, model variability and changed data can alter results. A different tool response is reported separately from a changed call.
+- **Use isolated non-production targets.** Targets declared as production are refused, but that is not a security sandbox. Review tool permissions and prevent real-world side effects.
+- **Evidence remains sensitive.** Imported originals and candidates live in git-ignored `.langreplay/` JSON files. Report masking is not encryption or storage redaction. Restrict access, sanitize approved inputs, and apply appropriate retention and deletion policies.
+- **Missing evidence is not success.** Answer-only targets cannot establish criteria that depend on recorded steps. A single replay is not a statistical guarantee.
+- **Human approval matters.** Proposed criteria and judge outputs are reported separately from approved deterministic verification.
+- **Keep credentials local.** Use environment variables and project-specific masking. Do not publish real trace values, credentials or sensitive report artifacts.
 
-## From a coding agent (MCP)
+Read the [security policy](SECURITY.md) before connecting sensitive environments.
 
-```bash
-langreplay -C path/to/your/project mcp
-```
+## Roadmap
 
-serves the project to any MCP client over stdio: cases and their claims, comparisons with the first divergence,
-run reports, builds and failures, all masked. Tools that write (propose a case, start a replay, record proofs)
-are off until `langreplay.yaml` enables them, and none of them approves a criterion. See
-[docs/mcp.md](docs/mcp.md).
+The current release focuses on replay, structural comparisons, verification, local UI, Flow Studio discovery and observed execution, stdio MCP and optional repair orchestration.
 
-## Limits you should know
+Planned directions include controlled tool probes, deeper troubleshooting evidence, Flow Studio experiments, richer build history, additional UI workflows, HTTP MCP transport and source adapters. These are plans, not availability commitments.
 
-- **A replay is not a recording.** The agent runs again with live tools, so a difference can come from data that
-  changed since the original ran. When the same call with the same arguments answers differently, the report
-  counts it as *tool data that differed* instead of blaming the build.
-- **Replays can have side effects.** If your agent's tools write, replay only against an environment where that
-  is safe. LangReplay refuses a target declared as production; it cannot know what the tools behind your other environments do.
-- **The steps come from your traces.** If the target returns only an answer, the answer is compared and checked,
-  and step criteria say "not evaluated".
-- **The web UI only reads.** Importing, replaying, writing cases and approving happen on the command line for
-  now.
+[Full roadmap →](docs/roadmap.md)
 
 ## Documentation
 
-- [Concepts](docs/concepts.md): the model, system replay, alignment, the ladder.
-- [Case files](docs/case-file.md): the format, every check, anchors, proofs.
-- [Adapters](docs/adapters.md): writing a source or a target, mapping your agent's steps and outcomes.
-- [MCP server](docs/mcp.md): the tools, the resources, and what the server never does.
-- [Repair](docs/repair.md): LangReplay × SelfRepair × GitPilot, the contract and the safety rules.
-- [Flow Studio](docs/flow-studio.md): workflow discovery, the graph, the AI Architect, status and next steps.
-- [Roadmap](docs/roadmap.md).
+| Guide | Start here for |
+| :--- | :--- |
+| [Concepts](docs/concepts.md) | System replay, structural alignment and evidence claims |
+| [Case files](docs/case-file.md) | Criteria, anchors, approvals and proofs |
+| [Adapters](docs/adapters.md) | Trace sources, target mappings and extensions |
+| [Flow Studio](docs/flow-studio.md) | Architecture discovery, AI Architect and runtime overlays |
+| [MCP](docs/mcp.md) | Coding-agent integration and permissions |
+| [Repair](docs/repair.md) | SelfRepair and GitPilot workflow |
+| [Roadmap](docs/roadmap.md) | Current limitations and planned development |
+| [Contributing](CONTRIBUTING.md) | Development setup and contribution guidelines |
+| [Security](SECURITY.md) | Responsible reporting and security considerations |
 
-## Development
+## Contributing
+
+LangReplay is built around a small Python kernel and PyYAML. Contributions to replay adapters, deterministic checks, workflow discovery, privacy safeguards, documentation and tests are welcome.
 
 ```bash
-make install
+python -m pip install -e ".[dev]"
+ruff check src tests scripts
+pytest
 ```
 
-```bash
-make check
-```
-
-`make check` runs ruff, then the tests. Without make: `pip install -e ".[dev]"`, then `ruff check src tests scripts`
-and `pytest`. The kernel is standard-library Python plus PyYAML. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Alternatively, use `make install` and `make check`. Before proposing changes, read [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](docs/roadmap.md). Include a reproducible test or synthetic trace where possible; never attach private production conversations.
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+LangReplay is licensed under the [Apache License 2.0](LICENSE).
+
+---
+
+<div align="center">
+
+**Build AI agents you can understand, improve and verify.**
+
+[Get started](#quickstart) · [Read the docs](#documentation) · [Explore the roadmap](docs/roadmap.md)
+
+</div>
