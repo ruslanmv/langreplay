@@ -62,6 +62,17 @@ langreplay demo
 
 Repository access is required to clone. After dependencies are installed, the demo runs offline, without an LLM API, trace server or containers.
 
+### Install from PyPI (after the first official release)
+
+Once an official release is published at [pypi.org/project/langreplay](https://pypi.org/project/langreplay/), install it in a virtual environment with:
+
+```bash
+python -m pip install langreplay
+langreplay demo
+````
+
+For an isolated CLI installation, use `pipx install langreplay`. Until publication is confirmed, use the source installation above. Maintainers: see the [release runbook](docs/releasing.md).
+
 The demo follows an invented bookshop assistant that gives printed-book return instructions to an e-book customer because it searches the policy before reading the order. The built-in example runs the original, buggy and fixed builds and checks both the fix and unaffected behavior.
 
 **Illustrative demo report** (the run ID and timing vary):
@@ -436,6 +447,10 @@ pytest
 ```
 
 Alternatively, use `make install` and `make check`. Before proposing changes, read [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](docs/roadmap.md). Include a reproducible test or synthetic trace where possible; never attach private production conversations.
+
+## Releases
+
+Maintainers can build both the wheel and source distribution, validate their metadata, and smoke-test clean installations before publishing. See [the PyPI release runbook](docs/releasing.md) for TestPyPI, Trusted Publishing, and release versioning.
 
 ## License
 
