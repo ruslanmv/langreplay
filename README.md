@@ -60,16 +60,16 @@ python -m pip install -e .
 langreplay demo
 ```
 
-Repository access is required to clone. After dependencies are installed, the demo runs offline, without an LLM API, trace server or containers.
+After dependencies are installed, the demo runs offline, without an LLM API, trace server or containers.
 
 ### Install from PyPI (after the first official release)
 
-Once an official release is published at [pypi.org/project/langreplay](https://pypi.org/project/langreplay/), install it in a virtual environment with:
+Once an official release is published at [pypi.org/project/langreplay](https://pypi.org/project/langreplay/), install it in a virtual environment:
 
 ```bash
 python -m pip install langreplay
 langreplay demo
-````
+```
 
 For an isolated CLI installation, use `pipx install langreplay`. Until publication is confirmed, use the source installation above. Maintainers: see the [release runbook](docs/releasing.md).
 
@@ -165,6 +165,8 @@ Open an existing LangReplay project in a browser at `http://127.0.0.1:7340`. The
 | **Traces** | Recorded steps, inputs, outputs and errors with display masking |
 | **Flow Studio** | Workflow graph, source evidence and observed execution paths |
 | **Documentation** | Documentation for the installed version |
+
+Choose **Account and appearance → Appearance** to switch between Classic and the optional Premium layout. Both support narrow mobile-sized viewports and preserve the same evidence, workflows and controls. The theme preference is independent. See [responsive appearance design](docs/ui/RESPONSIVE_PREMIUM.md).
 
 Core case authoring, import and replay remain CLI-driven in this release. The optional configured repair workflow adds its own approval-controlled actions. The app binds to loopback; it is not an authenticated public multi-tenant web service.
 
@@ -450,7 +452,7 @@ Alternatively, use `make install` and `make check`. Before proposing changes, re
 
 ## Releases
 
-Maintainers can build both the wheel and source distribution, validate their metadata, and smoke-test clean installations before publishing. See [the PyPI release runbook](docs/releasing.md) for TestPyPI, Trusted Publishing, and release versioning.
+See the [PyPI release runbook](docs/releasing.md) for release tags, automatic version stamping, TestPyPI and Trusted Publishing.
 
 ## License
 

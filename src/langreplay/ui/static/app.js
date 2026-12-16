@@ -46,27 +46,41 @@ function cycleTheme() {
 applyTheme(storedTheme());
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => applyTheme(storedTheme()));
 
+// Presentation preference only: no server settings, entitlement checks or account changes.
+let layoutChoice = 'classic';
+try {
+  if (localStorage.getItem('langreplay.layout') === 'premium') layoutChoice = 'premium';
+} catch { /* storage unavailable */ }
+function setLayout(choice) {
+  layoutChoice = choice === 'premium' ? 'premium' : 'classic';
+  document.documentElement.dataset.layout = layoutChoice;
+  try { localStorage.setItem('langreplay.layout', layoutChoice); } catch { /* this page still remembers it */ }
+}
+setLayout(layoutChoice);
+function layoutWord() { return layoutChoice === 'premium' ? 'Premium' : 'Classic'; }
+
 // -- the shell ------------------------------------------------------------------------------------------------------
 function renderNav(active) {
   const p = state.project;
-  const item = (href, label, count, key) => h('a', { class: `item${active === key ? ' on' : ''}`, href }, label, count !== undefined ? h('span', {}, count) : null);
+  const item = (href, label, count, key) => h('a', { class: `item${active === key ? ' on' : ''}`, href, 'aria-current': active === key ? 'page' : null }, label, count !== undefined ? h('span', {}, count) : null);
   const menu = h('div', { class: 'menu hide', role: 'menu', id: 'menu', 'aria-label': 'Account' },
     h('div', { class: 'mhead' }, h('b', {}, p.user.name), h('small', {}, `from ${p.user.source}`)),
+    menuItem('◇', 'Appearance', layoutWord(), (btn) => { setLayout(layoutChoice === 'classic' ? 'premium' : 'classic'); btn.querySelector('.mval').textContent = layoutWord(); }),
     menuItem('◐', 'Theme', themeWord(storedTheme()), (btn) => { btn.querySelector('.mval').textContent = themeWord(cycleTheme()); }),
     menuItem('⌨', 'Keyboard shortcuts', '?', () => { closeMenu(); shortcutsDialog(); }),
     menuItem('▤', 'Documentation', '', () => { closeMenu(); location.hash = '#/docs/overview'; }),
     menuItem('ⓘ', 'About', p.version, () => { closeMenu(); aboutDialog(); }));
-  const account = h('button', { class: 'account', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: toggleMenu },
+  const account = h('button', { class: 'account', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': 'Account and appearance', onclick: toggleMenu },
     h('span', { class: 'avatar' }, p.user.initials), h('span', { class: 'who' }, h('b', {}, p.user.name), h('small', {}, `from ${p.user.source}`)),
     h('span', { class: 'muted' }, '⋯'));
   nav.replaceChildren(
     h('div', { class: 'brand' }, 'LangReplay', h('small', { title: p.root }, `${p.name} · local`)),
-    h('div', { class: 'group' }, 'Work'),
+    h('div', { class: 'navlinks' }, h('div', { class: 'group' }, 'Work'),
     item('#/flow', 'Flow Studio', undefined, 'flow'),
     item('#/cases', 'Cases', p.counts.cases, 'cases'),
     item('#/runs', 'Runs', p.counts.runs, 'runs'),
     h('div', { class: 'group' }, 'System'),
-    item('#/builds', 'Builds', undefined, 'builds'),
+    item('#/builds', 'Builds', undefined, 'builds')),
     h('div', { class: 'foot' },
       h('div', { class: 'status' }, `${state.session.repair.enabled ? 'repair on' : 'read-only'} · ${p.counts.traces} traces stored`),
       item('#/docs/overview', 'Documentation', undefined, 'docs'),
@@ -391,7 +405,7 @@ function jumpToDivergence() {
 
 function stepsPane(al, c) {
   if (!al) return h('div', { class: 'pad muted' }, `The candidate's steps were not recorded (${c.comparison.candidate.steps}). The answer can still be compared.`);
-  const wrap = h('div', {}, h('div', { class: 'diffhead' }, h('span', {}, 'Original'), h('span'), h('span', {}, `Candidate · run ${c.run}`)));
+  const wrap = h('div', { class: 'step-comparison' }, h('div', { class: 'diffhead' }, h('span', {}, 'Original'), h('span'), h('span', {}, `Candidate · run ${c.run}`)));
   let same = [];
   const flush = () => {
     if (!same.length) return;
@@ -429,10 +443,15 @@ function stepRow(r, al) {
   if (CONFIDENCE[r.confidence]) why.push(CONFIDENCE[r.confidence](r));
   if (r.drift) why.push('same call, different answer: the data may have changed');
   if (first) why.unshift('first divergence');
+  const original = stepCell(r.original, r);
+  original.classList.add('original-side');
+  original.prepend(h('span', { class: 'side-label' }, 'Original'));
   const candidate = stepCell(r.candidate, r);
+  candidate.classList.add('candidate-side');
+  candidate.prepend(h('span', { class: 'side-label' }, 'Candidate'));
   if (why.length) candidate.append(h('span', { class: 'why' }, why.join(' · ')));
   const row = h('div', { class: `drow ${r.verdict}${first ? ' first' : ''}`, tabindex: first ? '-1' : null },
-    stepCell(r.original, r), h('div', { class: 'm', 'aria-label': r.verdict }, MARK[r.verdict] || '·'), candidate);
+    original, h('div', { class: 'm', 'aria-label': r.verdict }, MARK[r.verdict] || '·'), candidate);
   if (r.diff && r.diff.length) {
     row.append(h('div', { class: 'delta mono' }, r.diff.slice(0, 12).map((d) =>
       h('div', {}, h('s', {}, d.path), h('span', {}, d.a === undefined ? '—' : compact(d.a, 90)), h('span', {}, '→'), h('span', {}, d.b === undefined ? '—' : compact(d.b, 90))))));

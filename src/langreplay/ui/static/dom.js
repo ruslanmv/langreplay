@@ -86,7 +86,8 @@ export function errorCard(message) {
 }
 
 export function table(headers, rows) {
-  return h('table', {}, h('thead', {}, h('tr', {}, headers.map((x) => h('th', {}, x)))), h('tbody', {}, rows));
+  return h('div', { class: 'table-scroll', tabindex: '0', role: 'region', 'aria-label': headers.filter(Boolean).join(', ') || 'Data table' },
+    h('table', {}, h('thead', {}, h('tr', {}, headers.map((x) => h('th', { scope: 'col' }, x)))), h('tbody', {}, rows)));
 }
 
 export function linkRow(href, cells) {

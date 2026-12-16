@@ -26,7 +26,7 @@ version = importlib.metadata.version("langreplay")
 assert version == langreplay.__version__, (version, langreplay.__version__)
 package = Path(langreplay.__file__).resolve().parent
 assert package.is_relative_to(Path(sys.prefix).resolve()), package
-for name in ("index.html", "app.js", "app.css", "flow.js", "favicon.svg"):
+for name in ("index.html", "app.js", "app.css", "responsive.css", "flow.js", "favicon.svg"):
     assert (package / "ui" / "static" / name).is_file(), name
 for name in ("README.md", "concepts.md", "mcp.md", "flow-studio.md", "releasing.md"):
     assert (package / "_docs" / name).is_file(), name
@@ -54,7 +54,7 @@ base = f"http://127.0.0.1:{server.server_address[1]}"
 try:
     with urllib.request.urlopen(base + "/api/health", timeout=10) as response:
         assert json.load(response) == {"status": "ok", "version": version}
-    for path in ("/", "/static/app.js", "/api/docs/mcp"):
+    for path in ("/", "/static/app.js", "/static/responsive.css", "/api/docs/mcp"):
         with urllib.request.urlopen(base + path, timeout=10) as response:
             assert response.status == 200 and response.read(), path
 finally:

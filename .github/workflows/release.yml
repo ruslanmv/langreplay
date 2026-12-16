@@ -1,65 +1,102 @@
-name: Publish Python distributions
+# Build and publish LangReplay on GitHub Release (PyPI Trusted Publishing).
+# First release: configure a Pending Publisher at https://pypi.org/manage/account/publishing/
+# Owner: ruslanmv | Repository: langreplay | Workflow: release.yml | Environment: pypi
+# See docs/releasing.md. No PyPI API token required.
+name: Build & Publish to PyPI
 
-# PRs and ordinary pushes never publish. TestPyPI is an explicit manual rehearsal;
-# production publishing requires a published GitHub Release and matching version tag.
 on:
-  workflow_dispatch:
   release:
     types: [published]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: python-release-${{ github.event_name }}-${{ github.ref }}
+  group: langreplay-release-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
+    name: Build and verify distributions
     if: github.event_name == 'release' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout release revision
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate release version
+          cache: pip
+      - name: Stamp version from release tag
+        if: github.event_name == 'release'
         env:
-          EVENT: ${{ github.event_name }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: python scripts/release_version.py "$RELEASE_TAG"
+      - name: Install build and test dependencies
+        run: python -m pip install -e ".[dev,release]"
+      - name: Check source
         run: |
-          python - <<'PY'
-          import ast
-          import os
-          import tomllib
-          from pathlib import Path
-
-          version = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
-          tree = ast.parse(Path("src/langreplay/__init__.py").read_text())
-          runtime = next(ast.literal_eval(node.value) for node in tree.body
-                         if isinstance(node, ast.Assign)
-                         and any(isinstance(t, ast.Name) and t.id == "__version__" for t in node.targets))
-          assert version == runtime, (version, runtime)
-          if os.environ["EVENT"] == "release":
-              assert os.environ["RELEASE_TAG"] == f"v{version}", "Release tag must be v" + version
-          PY
-      - name: Run source tests
-        run: |
-          python -m pip install -e ".[dev,release]"
           ruff check src tests scripts
           pytest
-      - name: Build and verify distributions
+          langreplay demo
+      - name: Build wheel and sdist
         run: |
+          rm -rf dist build
           python -m build
           python -m twine check --strict dist/*
-          python scripts/check_distribution.py dist
-      - uses: actions/upload-artifact@v4
+      - name: Verify clean installations
+        run: python scripts/check_distribution.py dist
+      - name: Persist tested distributions
+        uses: actions/upload-artifact@v4
         with:
-          name: python-distributions
-          path: dist/*
+          name: python-dists
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
           if-no-files-found: error
 
+  release-assets:
+    name: Attach distributions to GitHub release
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-dists
+          path: dist/
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$RELEASE_TAG" dist/*.whl dist/*.tar.gz --repo "$GITHUB_REPOSITORY"
+
+  publish:
+    name: Publish to PyPI
+    if: github.event_name == 'release'
+    needs: [build, release-assets]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/langreplay/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-dists
+          path: dist/
+      - name: Publish via Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@release/v1
+
   testpypi:
+    name: Rehearse on TestPyPI
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
@@ -71,24 +108,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: python-distributions
-          path: dist
+          name: python-dists
+          path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           repository-url: https://test.pypi.org/legacy/
-
-  pypi:
-    if: github.event_name == 'release'
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: pypi
-      url: https://pypi.org/project/langreplay/
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: python-distributions
-          path: dist
-      - uses: pypa/gh-action-pypi-publish@release/v1
