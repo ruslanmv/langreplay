@@ -88,8 +88,8 @@ mcp: venv ## Run the MCP server on stdio for PROJECT (for an MCP client; see doc
 
 dist: venv ## Build the wheel and the source archive into dist/
 	@rm -rf dist
-	@$(if $(UV),$(UV) build --quiet --out-dir dist,$(VPY) -m pip install --quiet ".[release]" && $(VPY) -m build --outdir dist)
-	@$(VPY) -m pip install --quiet "twine>=6.1"
+	@$(if $(UV),$(UV) pip install --quiet --python "$(VPY)" "build>=1.2" "twine>=6.1",$(VPY) -m pip install --quiet "build>=1.2" "twine>=6.1")
+	@$(VPY) -m build --outdir dist
 	@$(VPY) -m twine check --strict dist/*
 	@ls dist
 
