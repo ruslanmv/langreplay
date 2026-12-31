@@ -358,7 +358,7 @@ flowchart TD
 
 LangReplay owns evidence and verification; the external repair service owns orchestration, patch creation and PR submission. The repair integration does not make LangReplay an autonomous code-editing agent. A model's assertion that it fixed something is never sufficient.
 
-[Repair contract and configuration →](docs/repair.md)
+[Repair contract and configuration →](docs/repair.md) · [Offline repair verdict](docs/lm-replay.md)
 
 ## MCP for coding agents
 
